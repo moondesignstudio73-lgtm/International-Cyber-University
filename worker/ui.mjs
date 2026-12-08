@@ -1,3 +1,5 @@
+const schoolHomeLink = `<a class="school-home" href="https://www.gjcu.ac.kr/index" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 홈페이지 (새 탭)"><span class="school-logo"><img src="/gjcu-logo.png" alt="" width="135" height="27" loading="lazy" decoding="async"></span><span>학교 홈페이지</span></a>`;
+const schoolNoticeLink = `<a class="school-notice" href="https://www.gjcu.ac.kr/05_uniLife/index?pageNum=1&amp;subNum=1" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 공식 공지 (새 탭)">학교 공식 공지</a>`;
 export function renderPage({admin=false, csrfToken=''}={}) {
   const token = typeof csrfToken === 'string' ? csrfToken.replace(/[&<>"']/g, '') : '';
   return `<!doctype html>
@@ -21,32 +23,74 @@ ${admin ? `<section class="admin panel" aria-labelledby="admin-title"><div class
 <div class="hero-chip">26학번 학우 커뮤니티</div>
 <h1 id="hero-title">함께 배우고<span>.</span><br>함께 잇는 26.</h1>
 <p>수업 팁부터 학과 생활까지, 혼자 찾기 어려웠던 정보를 나누고 우리가 함께한 순간을 기록해요.</p>
-<div class="hero-actions"><a class="button primary" href="#recruit">모집 안내 보기</a><a class="button secondary" href="#discussion" data-board-link="discussion">게시판 둘러보기</a></div>
+<div class="hero-actions"><a class="button primary" href="/apply">임원 신청하기</a><a class="button secondary" href="#discussion" data-board-link="discussion">게시판 둘러보기</a></div>
 </div>
 <figure class="poster"><a href="/poster.webp" target="_blank" rel="noopener" aria-label="2027 사회복지학과 26학번 커뮤니티 운영진 모집 포스터 새 탭에서 크게 보기"><img src="/poster.webp" alt="2027 사회복지학과 26학번 커뮤니티 운영진 모집. 혼자 하던 공부, 함께 웃으며 채워가요." width="900" height="1200" fetchpriority="high"><span>포스터 크게 보기</span></a></figure>
 </section>
 <div class="connector" aria-hidden="true"><span>ICU SOCIAL WELFARE</span><i></i><span>CLASS OF 26</span></div>
 <div class="quick"><a href="#notice" data-board-link="notice"><span class="num">01</span><span><b>공지사항</b><small>중요한 일정과 학과 소식</small></span></a><a href="#discussion" data-board-link="discussion"><span class="num">02</span><span><b>정보 공유</b><small>공부 팁과 자유로운 이야기</small></span></a><a href="#photo" data-board-link="photo"><span class="num">03</span><span><b>활동사진</b><small>함께한 날의 한 장면</small></span></a></div>
 <section class="recruit section" id="recruit" aria-labelledby="recruit-title"><div><div class="eyebrow"><span class="status-dot"></span>2027 · 26학번 커뮤니티 운영진 모집</div><h2 id="recruit-title">혼자 하던 공부,<br>함께 웃으며 채워가요.</h2><p>학우들과 소통하고 커뮤니티 활동을 함께 만들어 갈 26학번 학우를 기다립니다. 경험보다는 함께 나누고 싶은 마음이면 충분해요.</p></div>
-<div class="recruit-card"><span class="num">CLASS / 26</span><dl><dt>모집 대상</dt><dd>국제사이버대학교 사회복지학과 26학번 학우</dd><dt>지원 방법</dt><dd>아래 버튼에서 관심 의사를 남겨 주세요.</dd></dl><button type="button" class="button primary" data-compose="recruitment">운영진 지원 의사 남기기</button><small>신청 내용은 운영진만 확인합니다.</small></div></section>
+<div class="recruit-card"><span class="num">CLASS / 26</span><dl><dt>모집 대상</dt><dd>국제사이버대학교 사회복지학과 26학번 학우</dd><dt>지원 방법</dt><dd>아래 버튼에서 관심 의사를 남겨 주세요.</dd></dl><a class="button primary" href="/apply">임원 신청하기</a><small>신청 내용은 운영진만 확인합니다.</small></div></section>
 <section class="board section" id="community" aria-labelledby="board-title"><div class="board-head"><div><div class="eyebrow"><span class="status-dot"></span>학우 커뮤니티</div><h2 id="board-title">우리의 게시판</h2></div><button type="button" id="compose" class="button primary" data-compose="discussion">새 글 제안</button></div>
 <nav class="board-tabs" aria-label="게시판 분류"><a href="#notice" data-board-link="notice" aria-current="page">공지사항</a><a href="#discussion" data-board-link="discussion">정보 공유 · 자유</a><a href="#photo" data-board-link="photo">활동사진</a></nav>
+<div class="board-utility">${schoolNoticeLink}</div>
 <p id="board-status" class="board-status" role="status" aria-live="polite">공지사항을 불러오는 중입니다.</p><div id="feed" aria-live="polite" aria-busy="true"></div>
 <noscript><p>게시판을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
 </section>`}
 </main>
-<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>사회복지학과 26학번</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><a href="/admin">운영자 메뉴</a></div></footer>
+<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>사회복지학과 26학번</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links">${schoolHomeLink}<a class="operator-link" href="/admin">운영자 메뉴</a></div></div></footer>
 ${admin?'':`<dialog id="compose-dialog" aria-labelledby="compose-title"><form id="compose-form"><div class="dialog-head"><h2 id="compose-title">게시판에 글 제안</h2><button type="button" class="close" aria-label="닫기" data-close>닫기</button></div>
 <p id="compose-help">게시물은 검토를 거쳐 공개됩니다.</p><input type="hidden" name="type" value="discussion">
 <div class="trap" aria-hidden="true"><label>비워 둘 항목<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <label id="author-label"><span id="author-text">작성자 표시 이름</span><input name="nickname" required autocomplete="off" maxlength="40" placeholder="별명"></label>
 <label id="title-label">제목<input name="title" required maxlength="100"></label>
-<label id="contact-label" hidden>회신받을 이메일 (선택)<input name="contact" type="email" autocomplete="email" maxlength="160"></label>
 <label><span id="body-label">내용</span><textarea name="body" maxlength="2000" required rows="5"></textarea></label>
 <div id="photo-fields" hidden><label>활동 사진 (JPG, PNG, WebP · 최대 3 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label><label class="check"><input type="checkbox" name="consent" value="true"> 사진 속 인물의 공개 동의를 받았고, 사진을 공유할 권한이 있습니다.</label></div>
-<label id="post-consent" class="check"><input type="checkbox" name="postConsent" value="true"> 운영진 검토 후 제목, 별명, 내용이 누구에게나 공개되는 데 동의합니다.</label><label id="recruit-consent" class="check" hidden><input type="checkbox" name="privacy" value="true"> 입력한 내용이 운영진 모집 검토 및 회신 용도로 운영진에게 전달되는 데 동의합니다.</label>
-<div class="form-end"><button type="submit" class="button primary">검토 요청 보내기</button><p class="message" role="status" aria-live="polite"></p></div></form>
+<label id="post-consent" class="check"><input type="checkbox" name="postConsent" value="true"> 운영진 검토 후 제목, 별명, 내용이 누구에게나 공개되는 데 동의합니다.</label><div class="form-end"><button type="submit" class="button primary">검토 요청 보내기</button><p class="message" role="status" aria-live="polite"></p></div></form>
 </dialog>`}
+</body></html>`;
+}
+
+
+export function renderApplicationPage(){
+  return `<!doctype html>
+<html lang="ko"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#141414">
+<meta name="description" content="국제사이버대학교 사회복지학과 26학번 커뮤니티 운영진 지원.">
+<title>임원 신청하기 | 사회복지학과 26학번</title>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head><body data-admin="no">
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="head"><div class="wrap head-inner">
+<a href="/" class="brand" aria-label="사회복지학과 26학번 홈"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><span><strong>사회복지학과 26학번</strong><small>국제사이버대학교 · 학우 커뮤니티</small></span></a>
+<nav aria-label="주 메뉴"><a href="/#recruit">운영진 모집</a><a href="/#notice">공지</a><a href="/#discussion">게시판</a><a href="/#photo">활동사진</a></nav></div></header>
+<main id="main" class="wrap application">
+<div class="apply-layout"><section class="apply-intro" aria-labelledby="apply-title">
+<a class="back-home" href="/#recruit">모집 안내로 돌아가기</a><div class="eyebrow"><span class="status-dot"></span>2027 · 커뮤니티 운영진 모집</div>
+<h1 id="apply-title">임원<br>신청하기<span>.</span></h1>
+<p>함께 배우고 서로 잇는 26학번 커뮤니티를 만들어 갈 학우를 기다립니다.</p>
+<p class="apply-note">학우 자율 운영진 모집으로, 학교 및 총학생회의 공식 임원 선거가 아닙니다.</p></section>
+<section class="apply-card" aria-labelledby="application-card-title">
+<form id="application-form" aria-describedby="application-privacy">
+<div class="apply-index"><span aria-hidden="true">26 / 2027</span><span>비공개 접수</span></div>
+<h2 id="application-card-title">지원자 정보</h2><p class="muted">아래 항목은 모두 필수입니다.</p>
+<div class="trap" aria-hidden="true"><label>비워 둘 항목<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<div class="application-fields">
+<label>이름<input name="name" autocomplete="name" maxlength="40" required></label>
+<label>학번<input name="studentNumber" type="text" inputmode="numeric" minlength="7" maxlength="12" pattern="[0-9]{7,12}" title="숫자 7~12자리" autocomplete="off" required></label>
+<label>전화번호<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required></label>
+<label>이메일<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
+</div><div id="application-privacy" class="application-privacy"><strong>개인정보 수집 및 이용 안내</strong>
+<dl><dt>수집 항목</dt><dd>이름, 학번, 전화번호, 이메일</dd><dt>이용 목적</dt><dd>26학번 확인, 운영진 지원 검토 및 결과 안내</dd><dt>보관</dt><dd>모집·결과 안내를 마치면 운영진이 필요 없어진 신청 내역을 삭제합니다. 접수 90일 후에는 열람할 수 없습니다.</dd></dl>
+<p>신청 내용은 게시판에 공개하지 않습니다. 동의를 거부할 수 있으며, 거부하면 이 양식으로는 신청할 수 없습니다.</p></div>
+<label class="check"><input type="checkbox" name="consent" required> 위 개인정보 수집 및 이용에 동의합니다.</label>
+<button class="button primary apply-submit" type="submit">임원 신청하기</button>
+<p id="application-status" class="message" role="status" aria-live="polite"></p></form>
+<section id="application-success" class="apply-success" aria-labelledby="application-success-title" hidden>
+<div class="confetti" aria-hidden="true"></div><span class="apply-ok" aria-hidden="true">✓</span><h2 id="application-success-title" tabindex="-1">신청해 주셔서 감사합니다!</h2>
+<p>운영진에게 비공개로 전달됐습니다.</p><a href="/" class="button primary">커뮤니티 홈으로</a></section></section></div></main>
+<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>사회복지학과 26학번</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links">${schoolHomeLink}<a class="operator-link" href="/admin">운영자 메뉴</a></div></div></footer>
 </body></html>`;
 }
 
@@ -57,11 +101,15 @@ export const styles = `
 .connector{display:flex;align-items:center;gap:17px;font-size:11px;font-weight:850;letter-spacing:.14em;color:#a9a29a;padding-bottom:15px}.connector i{height:1px;background:#5b4b42;flex:1}.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.quick a{min-height:90px;display:flex;align-items:center;gap:17px;background:#181818;padding:14px 24px;text-decoration:none;transition:background .2s}.quick a:hover{background:#27211e}.num{color:var(--orange);font-weight:850;font-size:13px;letter-spacing:.08em}.quick b,.quick small{display:block}.quick small{color:var(--soft);font-size:13px;line-height:1.4}.quick b{font-size:17px;letter-spacing:-.05em}
 .section{padding-top:61px;margin-top:49px;border-top:1px solid var(--line);scroll-margin-top:15px}.section h2,.admin h1{font-weight:900;letter-spacing:-.075em;line-height:1.18;font-size:clamp(34px,4.8vw,58px);margin:12px 0 18px;word-break:keep-all}.recruit{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:clamp(20px,7vw,120px)}.recruit p{color:var(--soft);max-width:33em}.recruit-card{border:1px solid #58504a;border-top:3px solid var(--orange);background:#1d1b1a;padding:25px 29px}.recruit-card dl{margin:14px 0 22px}.recruit-card dt{color:var(--soft);font-size:13px;margin-top:10px}.recruit-card dd{margin:0;color:var(--paper);font-weight:700}.recruit-card small{display:block;color:var(--soft);margin:9px 0 0}.board{margin-bottom:80px}.board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:12px}.board-head h2{margin-bottom:0}.board-tabs{display:flex;gap:15px;border-bottom:1px solid #4b4743;margin-top:24px;overflow-x:auto}.board-tabs a{display:flex;align-items:center;min-height:48px;padding:8px 7px;font-weight:750;text-decoration:none;color:#cfcbc5;white-space:nowrap;border-bottom:3px solid transparent}.board-tabs [aria-current="page"]{color:#ffa473;border-color:var(--orange)}.board-status{color:#c4bfba;font-size:14px;margin:12px 0}.empty,.panel{border:1px solid var(--line);background:#1b1b1b;padding:26px}.empty{text-align:center;color:#d5d0ca;padding:46px 18px}.feed-row{border-bottom:1px solid var(--line);padding:0 0 8px}.feed-row summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;min-height:64px;padding:7px 12px}.feed-row summary::-webkit-details-marker{display:none}.feed-row summary::after{content:"+";color:var(--orange);font-size:22px;grid-column:2;grid-row:1/3;line-height:1}.feed-row[open] summary::after{content:"−"}.feed-row summary strong{font-size:17px;letter-spacing:-.035em}.feed-row summary small{grid-column:1;color:#c6c0bb;font-size:12px}.feed-row .copy{padding:0 12px 15px}.copy{white-space:pre-wrap;color:#e2ddd7;overflow-wrap:anywhere}.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.photo-card{margin:0;background:#1c1c1c;border:1px solid var(--line);min-width:0}.photo-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#2b2724}.photo-card figcaption{padding:15px}.photo-card p{margin-bottom:0}.photo-card h3{margin:0 0 4px}.photo-card small,.queue-item small{color:var(--soft)}
 .footer,.foot-inner{margin:0}.foot-inner{display:flex;justify-content:space-between;align-items:center;gap:15px;min-height:113px;padding-block:21px}.foot-inner p{margin:2px 0;color:var(--soft);font-size:12px}.foot-inner>a{font-size:13px;white-space:nowrap}footer{border-top:1px solid var(--line);background:#181818}
-dialog{color:var(--paper);background:#202020;border:1px solid #68554c;border-top:3px solid var(--orange);border-radius:7px;width:min(540px,calc(100% - 24px));max-height:90dvh;padding:23px;box-shadow:0 16px 50px #0007}dialog::backdrop{background:#000b}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:14px}dialog h2,.admin h2{margin:0;font-size:24px;letter-spacing:-.055em}.dialog-head+p{color:var(--soft);font-size:14px}.close{min-height:44px;background:#272525;color:var(--paper);border:1px solid #746d67;border-radius:4px;padding:4px 11px}label{display:grid;gap:5px;margin:11px 0;color:#eee8e4;font-weight:650;font-size:14px}input:not([type="checkbox"]),textarea{width:100%;min-height:44px;border:1px solid #706a64;border-radius:4px;background:#151515;padding:8px 10px;color:#fff}textarea{resize:vertical}input[type="file"]{max-width:100%}input[type="checkbox"]{width:20px;height:20px;accent-color:var(--orange);margin:0}.check{display:flex;gap:11px;align-items:flex-start;min-height:44px;line-height:1.55}.trap{position:absolute;left:-200vw;height:1px;overflow:hidden}.message{font-size:14px;color:#d6efdc;margin-block:7px;min-height:20px;overflow-wrap:anywhere}.message[data-error="yes"]{color:#ffb29f}.form-end{margin-top:17px}.admin{margin:44px 0;min-height:55vh}.admin-grid{margin-top:35px;display:grid;grid-template-columns:1.15fr .85fr;gap:25px}.queue-item{border:1px solid #59534e;margin-top:12px;padding:14px 16px}.queue-item h3,.queue-item p{margin:4px 0 10px}.queue-item .button{padding-inline:13px;margin:5px 7px 0 0}.queue-item img{display:block;max-height:220px;object-fit:contain}.muted{color:var(--soft)}
+dialog{color:var(--paper);background:#202020;border:1px solid #68554c;border-top:3px solid var(--orange);border-radius:7px;width:min(540px,calc(100% - 24px));max-height:90dvh;padding:23px;box-shadow:0 16px 50px #0007}dialog::backdrop{background:#000b}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:14px}dialog h2,.admin h2{margin:0;font-size:24px;letter-spacing:-.055em}.dialog-head+p{color:var(--soft);font-size:14px}.close{min-height:44px;background:#272525;color:var(--paper);border:1px solid #746d67;border-radius:4px;padding:4px 11px}label{display:grid;gap:5px;margin:11px 0;color:#eee8e4;font-weight:650;font-size:14px}input:not([type="checkbox"]),textarea{width:100%;min-height:44px;border:1px solid #706a64;border-radius:4px;background:#151515;padding:8px 10px;color:#fff}textarea{resize:vertical}input[type="file"]{max-width:100%}input[type="checkbox"]{width:20px;height:20px;accent-color:var(--orange);margin:0}.check{display:flex;gap:11px;align-items:flex-start;min-height:44px;line-height:1.55}.trap{position:absolute;left:-200vw;height:1px;overflow:hidden}.message{font-size:14px;color:#d6efdc;margin-block:7px;min-height:20px;overflow-wrap:anywhere}.message[data-error="yes"]{color:#ffb29f}.form-end{margin-top:17px}.admin{margin:44px 0;min-height:55vh}.admin-grid{margin-top:35px;display:grid;grid-template-columns:1.15fr .85fr;gap:25px}.queue-item{border:1px solid #59534e;margin-top:12px;padding:14px 16px}.queue-item h3,.queue-item p{margin:4px 0 10px}.queue-item .button{padding-inline:13px;margin:5px 7px 0 0}.queue-item img{display:block;max-height:220px;object-fit:contain}.muted{color:var(--soft)}.queue-private{display:grid;grid-template-columns:74px 1fr;gap:4px 8px}.queue-private dt{font-size:13px;color:#ffc2a2}.queue-private dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:1080px){.wrap{width:calc(100% - 64px)}.hero{gap:48px}.head nav{gap:18px}}
 @media(max-width:740px){.wrap{width:calc(100% - 40px)}.head-inner{min-height:0;display:block;padding-top:14px}.head nav{margin-top:7px;justify-content:space-between;gap:10px}.head nav a{font-size:13px}.brand-mark{height:39px;min-width:39px;font-size:20px}.brand{gap:11px}.brand strong{font-size:14px}.brand small{font-size:11px}.hero{padding:38px 0 36px;grid-template-columns:minmax(0,1fr) minmax(175px,.7fr);min-height:0;gap:25px}.hero h1{font-size:clamp(37px,7.7vw,63px)}.hero-chip{margin-top:17px}.eyebrow{font-size:12px}.hero-actions{margin-top:22px}.button{padding:10px 14px}.quick a{gap:10px;padding-inline:12px}.quick b{font-size:15px}.quick small{font-size:12px}.section{padding-top:42px;margin-top:39px}.recruit{gap:22px}.recruit-card{padding:17px}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-grid{grid-template-columns:1fr}}
 @media(max-width:540px){.wrap{width:calc(100% - 36px)}.hero{grid-template-columns:1fr;gap:31px}.hero h1{font-size:clamp(39px,11.8vw,62px)}.hero p{font-size:15px}.poster{justify-self:center;width:min(100% - 12px,300px)}.quick{grid-template-columns:1fr}.quick a{min-height:59px;padding-inline:17px}.quick a span:nth-child(2){display:flex;align-items:baseline;flex-wrap:wrap;column-gap:9px}.recruit{grid-template-columns:1fr}.recruit-card{padding:18px}.connector{font-size:9px;gap:10px}.board{margin-bottom:53px}.board-head>.button{font-size:13px;padding-inline:12px}.foot-inner{align-items:flex-start;flex-wrap:wrap;gap:10px}.board-tabs{gap:9px}.board-tabs a{font-size:13px;padding-inline:5px}.photo-card figcaption{padding:10px}.photo-card h3{font-size:16px}.photo-card .copy{font-size:14px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.application{min-height:72vh}.apply-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(25px,6vw,90px);padding:56px 0 70px;align-items:start}.apply-intro .back-home{display:inline-flex;align-items:center;min-height:44px;margin:0 0 27px;color:var(--soft)}.apply-intro h1{font-size:clamp(56px,8.5vw,114px);font-weight:900;letter-spacing:-.092em;line-height:.99;margin:20px 0 27px}.apply-intro p{max-width:32ch;color:#ded7ce;font-size:18px;word-break:keep-all}.apply-intro .apply-note{font-size:14px;color:var(--soft);margin-top:22px}.apply-card{position:relative;background:#1c1b1a;border:1px solid #5e5147;border-top:4px solid var(--orange);padding:clamp(20px,3.2vw,35px);overflow:hidden}.apply-index{display:flex;justify-content:space-between;gap:12px;color:#fa9965;font-weight:840;letter-spacing:.025em;font-size:13px}.apply-card h2{margin:12px 0 0;font-size:clamp(27px,4.8vw,37px);line-height:1.2;letter-spacing:-.067em}.apply-card form>.muted{margin-block:6px 16px;font-size:14px}.application-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.application-fields label{min-width:0}.application-privacy{padding:15px;background:#242321;border:1px solid #534a43;margin:16px 0;font-size:13px;color:#ded8d0}.application-privacy strong{font-size:14px;color:var(--paper)}.application-privacy dl{display:grid;grid-template-columns:65px 1fr;gap:4px 9px;margin:8px 0}.application-privacy dt{color:#ffc2a2}.application-privacy dd{margin:0}.application-privacy p{margin:9px 0 0}.apply-submit{width:100%;margin-top:5px}.apply-success{text-align:center;position:relative;padding:42px 6px 52px;min-height:328px}.apply-success h2,.apply-success p,.apply-success>a,.apply-ok{position:relative;z-index:1}.apply-success p{color:var(--soft);margin:12px 0 24px}.apply-ok{margin-inline:auto;display:grid;place-items:center;width:55px;height:55px;border-radius:50%;background:var(--orange);color:#141414;font-size:28px;font-weight:900}.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}.confetti span{position:absolute;top:33%;left:50%;width:var(--w);height:var(--h);background:var(--c);opacity:0;transform-origin:center;animation:burst var(--duration) cubic-bezier(.22,.7,.37,1) var(--delay) forwards}.confetti span:nth-child(3n){border-radius:50%}@keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0deg)}45%{opacity:1;transform:translate(var(--mx),var(--my)) rotate(var(--r))}93%{opacity:.84}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(calc(var(--r)*2))}}@media(max-width:740px){.apply-layout{grid-template-columns:1fr;padding-top:29px}.apply-intro h1 br{display:none}.apply-intro .back-home{margin-bottom:13px}.apply-intro h1{font-size:clamp(41px,10vw,74px);margin:13px 0 14px}.apply-intro p{font-size:16px;margin-block:10px}.apply-intro .apply-note{margin-top:10px}}@media(max-width:380px){.application-fields{grid-template-columns:1fr}}
+
+.footer-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 18px}.footer-links .operator-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;white-space:nowrap}.school-home{display:flex;align-items:center;gap:9px;min-height:44px;font-size:13px;white-space:nowrap;text-decoration:none}.school-home:hover>span:last-child{text-decoration:underline;color:#ffb490}.school-logo{width:145px;height:37px;display:grid;place-items:center;padding:4px 5px;border-radius:3px;background:#f6f4f0}.school-logo img{display:block;width:135px;height:27px;object-fit:contain}.board-utility{display:flex;justify-content:flex-end;border-bottom:1px solid #363431}.school-notice{min-height:44px;display:inline-flex;align-items:center;color:#f1eae1;font-size:13px;font-weight:730;padding:4px 7px;white-space:nowrap}.school-notice:hover{color:#ffa473}.foot-inner .brand-mini{flex:1 1 auto}.foot-inner .brand-mini>div{min-width:0}.foot-inner .footer-links{flex-shrink:0}
+@media(max-width:780px){.foot-inner{flex-wrap:wrap;justify-content:flex-start}.footer-links{justify-content:flex-start;gap:7px 17px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.confetti{display:none!important}}
 `;
 
 export const clientScript = String.raw`
@@ -72,7 +120,7 @@ const $$=(s,c=document)=>[...c.querySelectorAll(s)];
 const create=(tag,text,cls)=>{const n=document.createElement(tag); if(text!=null)n.textContent=String(text);if(cls)n.className=cls;return n;};
 const datefmt=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'short',day:'numeric',timeZone:'Asia/Seoul'});
 const publicLabels={notice:'공지사항',discussion:'정보 공유 · 자유',photo:'활동사진'};
-const allLabels={...publicLabels,interest:'운영진 지원 의사'};
+const allLabels={...publicLabels,interest:'운영진 지원 의사',application:'임원 신청서'};
 const timeoutMs=12000;
 const fmt=(x)=>{if(typeof x!=='string'&&typeof x!=='number')return ''; const d=new Date(x);return Number.isFinite(+d)?datefmt.format(d):'';};
 function alertIn(el,text,error=false){if(!el)return;el.dataset.error=error?'yes':'no';el.textContent=text;}
@@ -101,6 +149,42 @@ function textEntry(x){
   s.append(create('strong',(x.pinned?'[고정] ':'')+(x.title||'제목 없음')),create('small',[x.nickname,fmt(x.createdAt)].filter(Boolean).join(' · ')));
   item.append(s,copy(x.body||''));return item;
 }
+const application=$('#application-form');
+if(application){
+  const result=$('#application-status'), success=$('#application-success');
+  function celebration(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const layer=$('.confetti',success), shades=['#ff692b','#ff9566','#ffe2c1','#f6f4f0','#b74e21'];
+    const n=38;for(let i=0;i<n;i++){
+      const span=create('span'), a=(i*137.5)%360*Math.PI/180, d=125+(i*37%148);
+      const x=Math.cos(a)*d,y=Math.sin(a)*d;
+      const vars={'--w':(4+(i*3%7))+'px','--h':(5+(i*5%9))+'px','--c':shades[i%shades.length],'--mx':(x*.72)+'px','--my':(y*.62-29)+'px','--x':x+'px','--y':(y+72)+'px','--r':(i*27-260)+'deg','--delay':(i%6*25)+'ms','--duration':(1200+i%7*87)+'ms'};
+      Object.keys(vars).forEach(key=>span.style.setProperty(key,vars[key]));layer.append(span);
+    }
+    setTimeout(()=>layer.replaceChildren(),2200);
+  }
+  application.addEventListener('submit',async(e)=>{
+    e.preventDefault();const submit=$('button[type="submit"]',application),data=new FormData(application);
+    if(submit.disabled)return;
+    const fields=['name','studentNumber','phone','email','website'];
+    const payload=Object.fromEntries(fields.map(key=>[key,String(data.get(key)||'').trim()]));
+    payload.consent=data.get('consent')==='on';
+    if(!payload.consent){alertIn(result,'개인정보 수집 및 이용 동의를 확인해 주세요.',true);return;}
+    if(fields.slice(0,4).some(x=>!payload[x])){alertIn(result,'이름, 학번, 전화번호, 이메일을 모두 입력해 주세요.',true);return;}
+    const controller=new AbortController(), tm=setTimeout(()=>controller.abort(),timeoutMs);
+    submit.disabled=true;alertIn(result,'접수 중입니다.');
+    try{
+      const response=await fetch('/api/applications',{...json(payload),credentials:'same-origin',cache:'no-store',signal:controller.signal});
+      const body=await response.json().catch(()=>null);
+      if(response.status!==202||body?.ok!==true)throw new Error(typeof body?.error==='string'?body.error:'접수되지 않았습니다. 잠시 뒤 다시 시도해 주세요.');
+      application.reset();application.hidden=true;success.hidden=false;
+      $('#application-success-title').focus();
+      celebration();
+    }catch(e){alertIn(result,e.name==='AbortError'?'접수 상태를 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.':e.message||'접수하지 못했습니다.',true);}
+    finally{clearTimeout(tm);submit.disabled=false;}
+  });
+  return;
+}
 if(document.body.dataset.admin==='yes'){
   const q=$('#queue'), z=$('#queue-status'), nc=$('#notice-form');
   async function queue(){
@@ -115,12 +199,20 @@ if(document.body.dataset.admin==='yes'){
         item.append(create('small',[allLabels[x.type]||'제안',state[x.status]||x.status,x.nickname,fmt(x.createdAt)].filter(Boolean).join(' · ')),title,copy(x.body||''));
         if(x.type==='interest'&&x.contact)item.append(create('p','회신 이메일: '+x.contact,'muted'));
         const src=media(x.mediaUrl);if(src){const img=create('img');img.src=src;img.alt=x.title||'검토용 사진';item.append(img);}
-        const acts=x.status==='pending'?[['approve',x.type==='interest'?'확인 완료':'공개 승인'],['reject','반려']]:(x.status==='approved'&&x.type!=='interest'?[['hide','공개 숨기기']]:[]);
+        if(x.type==='application'){
+          const details=create('dl',null,'queue-private');
+          for(const [label,key] of [['이름','name'],['학번','studentNumber'],['전화번호','phone'],['이메일','email']]){
+            details.append(create('dt',label),create('dd',x[key]||''));
+          }
+          item.append(details);
+        }
+        const acts=x.type==='application'?(x.status==='pending'?[['approve','확인 완료'],['reject','신청서 삭제']]:(x.status==='reviewed'?[['reject','신청서 삭제']]:[])):
+          (x.status==='pending'?[['approve',x.type==='interest'?'확인 완료':'공개 승인'],['reject','반려']]:(x.status==='approved'&&x.type!=='interest'?[['hide','공개 숨기기']]:[]));
         const result=create('p','','message');result.setAttribute('role','status');
         for(const [action,title] of acts){
           const b=create('button',title,'button '+(action==='approve'?'primary':'secondary'));b.type='button';
           b.addEventListener('click',async()=>{
-            if(action!=='approve'&&!confirm(title+' 하시겠어요?'))return;
+            if(action!=='approve'&&!confirm(x.type==='application'?'신청서를 삭제하면 복원할 수 없습니다. 삭제하시겠어요?':title+' 하시겠어요?'))return;
             const buttons=$$('button',item);buttons.forEach(x=>x.disabled=true);
             try{await req('/api/admin/moderate',json({id:x.id,action}));await queue();}
             catch(e){alertIn(result,e.message||'처리 중 문제가 발생했습니다.',true);buttons.forEach(x=>x.disabled=false);}
@@ -175,22 +267,20 @@ addEventListener('hashchange',()=>route(true));
 route(Boolean(location.hash));
 
 const modal=$('#compose-dialog'), form=$('#compose-form'), output=$('.message',form);
-const imgInput=$('[name="photo"]',form), photoFields=$('#photo-fields'), postConsent=$('#post-consent'), recruitConsent=$('#recruit-consent'),
-  contact=$('#contact-label'), title=$('#title-label'), nickname=$('[name="nickname"]',form), typeField=$('[name="type"]',form);
+const imgInput=$('[name="photo"]',form), photoFields=$('#photo-fields'), postConsent=$('#post-consent'), nickname=$('[name="nickname"]',form), typeField=$('[name="type"]',form);
 let opener=null;
 function openForm(kind,button){
-  const isInterest=kind==='recruitment'||kind==='interest', isPhoto=kind==='photo';if(!isInterest&&!isPhoto&&kind!=='discussion')return;
+  const isPhoto=kind==='photo';if(!isPhoto&&kind!=='discussion')return;
   form.reset();alertIn(output,'');$('[type="submit"]',form).disabled=false;opener=button;
-  typeField.value=isInterest?'interest':kind;
-  $('#compose-title').textContent=isInterest?'운영진 지원 의사 남기기':isPhoto?'활동사진 제안':'게시판에 글 제안';
-  $('#compose-help').textContent=isInterest?'지원 내용은 공개하지 않습니다. 학교 공식 임원 신청이 아닌 26학번 커뮤니티 운영진 관심 접수입니다.':'등록 내용은 운영진 승인 후 공개됩니다. 학번, 전화번호, 주소 등 개인정보는 적지 말아 주세요.';
-  $('#author-text').textContent=isInterest?'이름 또는 별명':'작성자 표시 이름 (별명)';
-  $('#body-label').textContent=isInterest?'참여하고 싶은 이유 또는 하고 싶은 활동':'내용';
-  title.hidden=isInterest;$('input',title).required=!isInterest;contact.hidden=!isInterest;
+  typeField.value=kind;
+  $('#compose-title').textContent=isPhoto?'활동사진 제안':'게시판에 글 제안';
+  $('#compose-help').textContent='등록 내용은 운영진 승인 후 공개됩니다. 학번, 전화번호, 주소 등 개인정보는 적지 말아 주세요.';
+  $('#author-text').textContent='작성자 표시 이름 (별명)';
+  $('#body-label').textContent='내용';
+  
   photoFields.hidden=!isPhoto;imgInput.required=isPhoto;
   $('[name="consent"]',form).required=isPhoto;
-  postConsent.hidden=isInterest;$('input',postConsent).required=!isInterest;
-  recruitConsent.hidden=!isInterest;$('input',recruitConsent).required=isInterest;
+  $('input',postConsent).required=true;
   if(!modal.open)modal.showModal();
   nickname.focus();
 }
@@ -224,10 +314,10 @@ form.addEventListener('submit',async(e)=>{
      for(const key of ['type','title','body','nickname','consent','website'])payload.set(key,d.get(key)||'');
      payload.set('photo',photo);option={method:'POST',body:payload};
    }else{
-     const consent=d.get(type==='interest'?'privacy':'postConsent')==='true';if(!consent)throw new Error('동의 항목을 확인해 주세요.');
-     option=json({type,title:type==='interest'?'운영진 지원 의사':d.get('title'),body:d.get('body'),nickname:d.get('nickname'),contact:type==='interest'?d.get('contact'):'',consent,website:d.get('website')||''});
+     const consent=d.get('postConsent')==='true';if(!consent)throw new Error('동의 항목을 확인해 주세요.');
+     option=json({type,title:d.get('title'),body:d.get('body'),nickname:d.get('nickname'),consent,website:d.get('website')||''});
    }
-   await req('/api/submissions',option);form.reset();alertIn(output,type==='interest'?'접수됐습니다. 운영진만 신청 내용을 확인할 수 있습니다.':'등록 제안을 접수했습니다. 승인되면 공개 목록에서 볼 수 있습니다.');
+   await req('/api/submissions',option);form.reset();alertIn(output,'등록 제안을 접수했습니다. 승인되면 공개 목록에서 볼 수 있습니다.');
  }catch(e){alertIn(output,e.message||'제안 등록에 실패했습니다. 잠시 뒤 다시 시도해 주세요.',true);}
  finally{btn.disabled=false;}
 });

@@ -5,6 +5,7 @@ RewriteRule ^(?:private|app|schema|tests)(?:/|$) - [F,L,NC]
 RewriteRule ^api/(?!index\.php$).+ api/index.php [L,QSA]
 RewriteRule ^media/(?!index\.php$).+ media/index.php [L,QSA]
 RewriteRule ^admin/?$ admin/index.php [L,QSA]
+RewriteRule ^apply/?$ apply/index.html [L,QSA]
 <IfModule mod_headers.c>
 Header always set X-Robots-Tag "noindex, nofollow, noarchive"
 Header always set X-Content-Type-Options "nosniff"

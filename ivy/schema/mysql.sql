@@ -20,3 +20,14 @@ CREATE TABLE IF NOT EXISTS community_limits (
   count INT UNSIGNED NOT NULL,
   PRIMARY KEY (bucket,visitor)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET ascii;
+-- Private intake. No name, address, phone or student number is stored in plaintext.
+CREATE TABLE IF NOT EXISTS community_applications (
+  id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  status ENUM('pending','reviewed') NOT NULL DEFAULT 'pending',
+  payload VARCHAR(2048) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  created_at CHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  expires_at CHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  PRIMARY KEY (id),
+  KEY expiry (expires_at,id),
+  KEY review_status (status,created_at,id)
+) ENGINE=InnoDB DEFAULT CHARACTER SET ascii;

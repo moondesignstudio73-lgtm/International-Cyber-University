@@ -13,6 +13,7 @@ declare(strict_types=1);
  *   'origin' => 'https://site.example', // no trailing slash, exact canonical origin
  *   'media_dir' => '/absolute/private/path/icu26-media',
  *   'rate_key' => <64 hex characters from random_bytes(32)>,
+ *   'application_key' => <separate 64 hex characters from random_bytes(32)>,
  *   'admin_password_hash' => <output of password_hash for one owner's strong password>.
  * Never commit/deploy this file inside the Web root or seed a default password.
  */

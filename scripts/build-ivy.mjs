@@ -1,10 +1,11 @@
 import {mkdir,writeFile,copyFile} from 'node:fs/promises';
-import {renderPage,styles,clientScript} from '../worker/ui.mjs';
+import {renderPage,renderApplicationPage,styles,clientScript} from '../worker/ui.mjs';
 const root=new URL('../ivy/',import.meta.url);
 const file=(p)=>new URL(p,root);
-await mkdir(file('public'),{recursive:true});
+await mkdir(file('public/apply'),{recursive:true});
 await mkdir(file('app'),{recursive:true});
 await writeFile(file('public/index.html'),renderPage());
+await writeFile(file('public/apply/index.html'),renderApplicationPage());
 await writeFile(file('public/style.css'),styles);
 const csrfPattern="'Content-Type':'application/json'";
 if(!clientScript.includes(csrfPattern)) throw new Error('Frontend API integration changed');
@@ -14,3 +15,5 @@ const admin=renderPage({admin:true,csrfToken:'__ICU_ADMIN_CSRF__'});
 if(!admin.includes('__ICU_ADMIN_CSRF__'))throw new Error('Admin token slot is missing');
 await writeFile(file('app/admin-template.html'),admin);
 await copyFile(new URL('../assets/poster.webp',import.meta.url),file('public/poster.webp'));
+
+await copyFile(new URL('../assets/gjcu-logo.png',import.meta.url),file('public/gjcu-logo.png'));

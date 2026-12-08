@@ -6,7 +6,7 @@ const $$=(s,c=document)=>[...c.querySelectorAll(s)];
 const create=(tag,text,cls)=>{const n=document.createElement(tag); if(text!=null)n.textContent=String(text);if(cls)n.className=cls;return n;};
 const datefmt=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'short',day:'numeric',timeZone:'Asia/Seoul'});
 const publicLabels={notice:'공지사항',discussion:'정보 공유 · 자유',photo:'활동사진'};
-const allLabels={...publicLabels,interest:'운영진 지원 의사'};
+const allLabels={...publicLabels,interest:'운영진 지원 의사',application:'임원 신청서'};
 const timeoutMs=12000;
 const fmt=(x)=>{if(typeof x!=='string'&&typeof x!=='number')return ''; const d=new Date(x);return Number.isFinite(+d)?datefmt.format(d):'';};
 function alertIn(el,text,error=false){if(!el)return;el.dataset.error=error?'yes':'no';el.textContent=text;}
@@ -35,6 +35,42 @@ function textEntry(x){
   s.append(create('strong',(x.pinned?'[고정] ':'')+(x.title||'제목 없음')),create('small',[x.nickname,fmt(x.createdAt)].filter(Boolean).join(' · ')));
   item.append(s,copy(x.body||''));return item;
 }
+const application=$('#application-form');
+if(application){
+  const result=$('#application-status'), success=$('#application-success');
+  function celebration(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const layer=$('.confetti',success), shades=['#ff692b','#ff9566','#ffe2c1','#f6f4f0','#b74e21'];
+    const n=38;for(let i=0;i<n;i++){
+      const span=create('span'), a=(i*137.5)%360*Math.PI/180, d=125+(i*37%148);
+      const x=Math.cos(a)*d,y=Math.sin(a)*d;
+      const vars={'--w':(4+(i*3%7))+'px','--h':(5+(i*5%9))+'px','--c':shades[i%shades.length],'--mx':(x*.72)+'px','--my':(y*.62-29)+'px','--x':x+'px','--y':(y+72)+'px','--r':(i*27-260)+'deg','--delay':(i%6*25)+'ms','--duration':(1200+i%7*87)+'ms'};
+      Object.keys(vars).forEach(key=>span.style.setProperty(key,vars[key]));layer.append(span);
+    }
+    setTimeout(()=>layer.replaceChildren(),2200);
+  }
+  application.addEventListener('submit',async(e)=>{
+    e.preventDefault();const submit=$('button[type="submit"]',application),data=new FormData(application);
+    if(submit.disabled)return;
+    const fields=['name','studentNumber','phone','email','website'];
+    const payload=Object.fromEntries(fields.map(key=>[key,String(data.get(key)||'').trim()]));
+    payload.consent=data.get('consent')==='on';
+    if(!payload.consent){alertIn(result,'개인정보 수집 및 이용 동의를 확인해 주세요.',true);return;}
+    if(fields.slice(0,4).some(x=>!payload[x])){alertIn(result,'이름, 학번, 전화번호, 이메일을 모두 입력해 주세요.',true);return;}
+    const controller=new AbortController(), tm=setTimeout(()=>controller.abort(),timeoutMs);
+    submit.disabled=true;alertIn(result,'접수 중입니다.');
+    try{
+      const response=await fetch('/api/applications',{...json(payload),credentials:'same-origin',cache:'no-store',signal:controller.signal});
+      const body=await response.json().catch(()=>null);
+      if(response.status!==202||body?.ok!==true)throw new Error(typeof body?.error==='string'?body.error:'접수되지 않았습니다. 잠시 뒤 다시 시도해 주세요.');
+      application.reset();application.hidden=true;success.hidden=false;
+      $('#application-success-title').focus();
+      celebration();
+    }catch(e){alertIn(result,e.name==='AbortError'?'접수 상태를 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.':e.message||'접수하지 못했습니다.',true);}
+    finally{clearTimeout(tm);submit.disabled=false;}
+  });
+  return;
+}
 if(document.body.dataset.admin==='yes'){
   const q=$('#queue'), z=$('#queue-status'), nc=$('#notice-form');
   async function queue(){
@@ -49,12 +85,20 @@ if(document.body.dataset.admin==='yes'){
         item.append(create('small',[allLabels[x.type]||'제안',state[x.status]||x.status,x.nickname,fmt(x.createdAt)].filter(Boolean).join(' · ')),title,copy(x.body||''));
         if(x.type==='interest'&&x.contact)item.append(create('p','회신 이메일: '+x.contact,'muted'));
         const src=media(x.mediaUrl);if(src){const img=create('img');img.src=src;img.alt=x.title||'검토용 사진';item.append(img);}
-        const acts=x.status==='pending'?[['approve',x.type==='interest'?'확인 완료':'공개 승인'],['reject','반려']]:(x.status==='approved'&&x.type!=='interest'?[['hide','공개 숨기기']]:[]);
+        if(x.type==='application'){
+          const details=create('dl',null,'queue-private');
+          for(const [label,key] of [['이름','name'],['학번','studentNumber'],['전화번호','phone'],['이메일','email']]){
+            details.append(create('dt',label),create('dd',x[key]||''));
+          }
+          item.append(details);
+        }
+        const acts=x.type==='application'?(x.status==='pending'?[['approve','확인 완료'],['reject','신청서 삭제']]:(x.status==='reviewed'?[['reject','신청서 삭제']]:[])):
+          (x.status==='pending'?[['approve',x.type==='interest'?'확인 완료':'공개 승인'],['reject','반려']]:(x.status==='approved'&&x.type!=='interest'?[['hide','공개 숨기기']]:[]));
         const result=create('p','','message');result.setAttribute('role','status');
         for(const [action,title] of acts){
           const b=create('button',title,'button '+(action==='approve'?'primary':'secondary'));b.type='button';
           b.addEventListener('click',async()=>{
-            if(action!=='approve'&&!confirm(title+' 하시겠어요?'))return;
+            if(action!=='approve'&&!confirm(x.type==='application'?'신청서를 삭제하면 복원할 수 없습니다. 삭제하시겠어요?':title+' 하시겠어요?'))return;
             const buttons=$$('button',item);buttons.forEach(x=>x.disabled=true);
             try{await req('/api/admin/moderate',json({id:x.id,action}));await queue();}
             catch(e){alertIn(result,e.message||'처리 중 문제가 발생했습니다.',true);buttons.forEach(x=>x.disabled=false);}
@@ -109,22 +153,20 @@ addEventListener('hashchange',()=>route(true));
 route(Boolean(location.hash));
 
 const modal=$('#compose-dialog'), form=$('#compose-form'), output=$('.message',form);
-const imgInput=$('[name="photo"]',form), photoFields=$('#photo-fields'), postConsent=$('#post-consent'), recruitConsent=$('#recruit-consent'),
-  contact=$('#contact-label'), title=$('#title-label'), nickname=$('[name="nickname"]',form), typeField=$('[name="type"]',form);
+const imgInput=$('[name="photo"]',form), photoFields=$('#photo-fields'), postConsent=$('#post-consent'), nickname=$('[name="nickname"]',form), typeField=$('[name="type"]',form);
 let opener=null;
 function openForm(kind,button){
-  const isInterest=kind==='recruitment'||kind==='interest', isPhoto=kind==='photo';if(!isInterest&&!isPhoto&&kind!=='discussion')return;
+  const isPhoto=kind==='photo';if(!isPhoto&&kind!=='discussion')return;
   form.reset();alertIn(output,'');$('[type="submit"]',form).disabled=false;opener=button;
-  typeField.value=isInterest?'interest':kind;
-  $('#compose-title').textContent=isInterest?'운영진 지원 의사 남기기':isPhoto?'활동사진 제안':'게시판에 글 제안';
-  $('#compose-help').textContent=isInterest?'지원 내용은 공개하지 않습니다. 학교 공식 임원 신청이 아닌 26학번 커뮤니티 운영진 관심 접수입니다.':'등록 내용은 운영진 승인 후 공개됩니다. 학번, 전화번호, 주소 등 개인정보는 적지 말아 주세요.';
-  $('#author-text').textContent=isInterest?'이름 또는 별명':'작성자 표시 이름 (별명)';
-  $('#body-label').textContent=isInterest?'참여하고 싶은 이유 또는 하고 싶은 활동':'내용';
-  title.hidden=isInterest;$('input',title).required=!isInterest;contact.hidden=!isInterest;
+  typeField.value=kind;
+  $('#compose-title').textContent=isPhoto?'활동사진 제안':'게시판에 글 제안';
+  $('#compose-help').textContent='등록 내용은 운영진 승인 후 공개됩니다. 학번, 전화번호, 주소 등 개인정보는 적지 말아 주세요.';
+  $('#author-text').textContent='작성자 표시 이름 (별명)';
+  $('#body-label').textContent='내용';
+  
   photoFields.hidden=!isPhoto;imgInput.required=isPhoto;
   $('[name="consent"]',form).required=isPhoto;
-  postConsent.hidden=isInterest;$('input',postConsent).required=!isInterest;
-  recruitConsent.hidden=!isInterest;$('input',recruitConsent).required=isInterest;
+  $('input',postConsent).required=true;
   if(!modal.open)modal.showModal();
   nickname.focus();
 }
@@ -158,10 +200,10 @@ form.addEventListener('submit',async(e)=>{
      for(const key of ['type','title','body','nickname','consent','website'])payload.set(key,d.get(key)||'');
      payload.set('photo',photo);option={method:'POST',body:payload};
    }else{
-     const consent=d.get(type==='interest'?'privacy':'postConsent')==='true';if(!consent)throw new Error('동의 항목을 확인해 주세요.');
-     option=json({type,title:type==='interest'?'운영진 지원 의사':d.get('title'),body:d.get('body'),nickname:d.get('nickname'),contact:type==='interest'?d.get('contact'):'',consent,website:d.get('website')||''});
+     const consent=d.get('postConsent')==='true';if(!consent)throw new Error('동의 항목을 확인해 주세요.');
+     option=json({type,title:d.get('title'),body:d.get('body'),nickname:d.get('nickname'),consent,website:d.get('website')||''});
    }
-   await req('/api/submissions',option);form.reset();alertIn(output,type==='interest'?'접수됐습니다. 운영진만 신청 내용을 확인할 수 있습니다.':'등록 제안을 접수했습니다. 승인되면 공개 목록에서 볼 수 있습니다.');
+   await req('/api/submissions',option);form.reset();alertIn(output,'등록 제안을 접수했습니다. 승인되면 공개 목록에서 볼 수 있습니다.');
  }catch(e){alertIn(output,e.message||'제안 등록에 실패했습니다. 잠시 뒤 다시 시도해 주세요.',true);}
  finally{btn.disabled=false;}
 });
