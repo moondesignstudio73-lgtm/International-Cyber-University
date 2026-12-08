@@ -1,6 +1,14 @@
 name: Ivyro · university26
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ivyro-deploy.yml'
+      - 'scripts/ivyro-*'
+      - 'ivy/**'
+      - 'worker/**'
+      - 'assets/**'
   workflow_dispatch:
     inputs:
       operation:
@@ -38,7 +46,7 @@ jobs:
 
   deploy:
     needs: verify
-    if: inputs.operation == 'deploy' && github.repository == 'moondesignstudio73-lgtm/International-Cyber-University' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'deploy' && github.repository == 'moondesignstudio73-lgtm/International-Cyber-University' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     environment: ivyro-university26-production
