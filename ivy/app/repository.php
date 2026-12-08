@@ -7,6 +7,10 @@ const LIST_FIELDS='id,type,title,body,nickname,pinned,created_at,media_key';
 function publicRow(array $r): array {
     $out=['id'=>$r['id'],'type'=>$r['type'],'title'=>$r['title'],'body'=>$r['body'],'nickname'=>$r['nickname'],'createdAt'=>$r['created_at'],'pinned'=>(bool)$r['pinned']];
     if($r['type']==='photo'&&$r['media_key']!==''&&(!isset($r['status'])||in_array($r['status'],['approved','pending'],true)))$out['mediaUrl']='/media/'.$r['id'];
+    if($r['type']==='notice'&&$r['id']==='e07ba2d8-6a74-41db-bf0a-202612190026'){
+        $out['eventPoster']='/files/2026-yearend-poster.webp';
+        $out['eventInquiry']='https://open.kakao.com/o/sXpm6Hti';
+    }
     return $out;
 }
 function addPost(PDO $db,string $id,string $type,string $status,string $title,string $body,string $nickname,string $contact,bool $pinned,string $key=''): void {

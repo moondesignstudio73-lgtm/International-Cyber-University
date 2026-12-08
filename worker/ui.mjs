@@ -119,6 +119,7 @@ dialog{color:var(--paper);background:#202020;border:1px solid #68554c;border-top
 .hero #hero-title{font-size:clamp(2rem,5.8vw,4.55rem);letter-spacing:-.075em;line-height:1.16}.hero #hero-title .title-line{display:block;color:var(--paper);overflow-wrap:normal;word-break:keep-all}.hero #hero-title .title-accent{color:var(--orange)}
 @media(max-width:540px){.hero #hero-title{font-size:clamp(1.7rem,8.1vw,2.72rem)}}
 .contact-kakao{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.35rem .78rem;color:var(--paper);border:1px solid var(--line);border-radius:4px;font-size:.83rem;font-weight:760;text-decoration:none}.contact-kakao:hover,.contact-kakao:focus-visible{border-color:var(--orange);color:var(--orange)}
+.notice-poster{display:block;max-width:510px;margin:1rem 0}.notice-poster img{display:block;width:100%;height:auto;border-radius:4px}
 `;
 
 export const clientScript = String.raw`
@@ -156,7 +157,17 @@ function photoEntry(x){
 function textEntry(x){
   const item=create('details',null,'feed-row'), s=create('summary');
   s.append(create('strong',(x.pinned?'[고정] ':'')+(x.title||'제목 없음')),create('small',[x.nickname,fmt(x.createdAt)].filter(Boolean).join(' · ')));
-  item.append(s,copy(x.body||''));return item;
+  item.append(s,copy(x.body||''));
+  if(x.type==='notice'&&x.id==='e07ba2d8-6a74-41db-bf0a-202612190026'){
+    if(x.eventPoster==='/files/2026-yearend-poster.webp'){
+      const link=create('a',null,'notice-poster');link.href=x.eventPoster;link.target='_blank';link.rel='noopener noreferrer';
+      const img=create('img');img.src=x.eventPoster;img.alt='2026 우리들의 송년의 밤 공식 안내 포스터';img.loading='lazy';img.decoding='async';link.append(img);item.append(link);
+    }
+    if(x.eventInquiry==='https://open.kakao.com/o/sXpm6Hti'){
+      const link=create('a','카카오톡 1:1 문의','contact-kakao');link.href=x.eventInquiry;link.target='_blank';link.rel='noopener noreferrer';item.append(link);
+    }
+  }
+  return item;
 }
 const application=$('#application-form');
 if(application){

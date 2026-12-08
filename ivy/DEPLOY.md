@@ -32,3 +32,7 @@
 ## 임원 소개
 
 `/officers`는 운영자가 개인정보 공개 범위를 확인한 뒤 웹루트 밖의 비공개 설정 `officers` 배열에서만 이름을 읽습니다. 키는 representative, deputy, secretary, auditor, planning, welfare, officer이고 값은 해당 직책의 이름 배열입니다. 실제 이름·연락처는 GitHub나 웹루트의 설정 파일에는 저장하지 않습니다.
+
+## 최초 공개 공지
+
+요청받은 2026 송년회 모집글은 `schema/003_public_year_end_notice.sql`을 적용해야 표시됩니다. 이미 있는 동일 글은 덮어쓰지 않으며, 운영 도구에서 숨길 수 있습니다. 사용자가 제공한 원본으로 만든 웹용 포스터는 사이트의 `public/files/2026-yearend-poster.webp`로 올립니다. 행사 정보·연락 링크는 공개 공지용으로만 사용합니다.

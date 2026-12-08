@@ -33,7 +33,17 @@ function photoEntry(x){
 function textEntry(x){
   const item=create('details',null,'feed-row'), s=create('summary');
   s.append(create('strong',(x.pinned?'[고정] ':'')+(x.title||'제목 없음')),create('small',[x.nickname,fmt(x.createdAt)].filter(Boolean).join(' · ')));
-  item.append(s,copy(x.body||''));return item;
+  item.append(s,copy(x.body||''));
+  if(x.type==='notice'&&x.id==='e07ba2d8-6a74-41db-bf0a-202612190026'){
+    if(x.eventPoster==='/files/2026-yearend-poster.webp'){
+      const link=create('a',null,'notice-poster');link.href=x.eventPoster;link.target='_blank';link.rel='noopener noreferrer';
+      const img=create('img');img.src=x.eventPoster;img.alt='2026 우리들의 송년의 밤 공식 안내 포스터';img.loading='lazy';img.decoding='async';link.append(img);item.append(link);
+    }
+    if(x.eventInquiry==='https://open.kakao.com/o/sXpm6Hti'){
+      const link=create('a','카카오톡 1:1 문의','contact-kakao');link.href=x.eventInquiry;link.target='_blank';link.rel='noopener noreferrer';item.append(link);
+    }
+  }
+  return item;
 }
 const application=$('#application-form');
 if(application){
