@@ -1,0 +1,59 @@
+name: Ivyro · university26
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Inspect the code-only bundle, or explicitly deploy it
+        type: choice
+        options: [verify, deploy]
+        default: verify
+      confirm_target:
+        description: For deployment, type university26
+        type: string
+        required: false
+      confirmed_webroot:
+        description: For deployment, type the confirmed absolute SFTP webroot
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivyro-university26-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'moondesignstudio73-lgtm/International-Cyber-University' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify code-only bundle and rollback logic
+        run: python3 scripts/ivyro-release.py verify
+
+  deploy:
+    needs: verify
+    if: inputs.operation == 'deploy' && github.repository == 'moondesignstudio73-lgtm/International-Cyber-University' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    environment: ivyro-university26-production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Confirm and deploy the approved code-only bundle
+        env:
+          CONFIRM_TARGET: ${{ inputs.confirm_target }}
+          CONFIRMED_WEBROOT: ${{ inputs.confirmed_webroot }}
+          IVYRO_SFTP_HOST: ${{ vars.IVYRO_SFTP_HOST }}
+          IVYRO_SFTP_PORT: ${{ vars.IVYRO_SFTP_PORT }}
+          IVYRO_WEBROOT: ${{ vars.IVYRO_WEBROOT }}
+          IVYRO_DB_READY: ${{ vars.IVYRO_DB_READY }}
+          IVYRO_SFTP_KEY: ${{ secrets.IVYRO_SFTP_KEY }}
+          IVYRO_SFTP_KNOWN_HOSTS: ${{ secrets.IVYRO_SFTP_KNOWN_HOSTS }}
+        run: python3 scripts/ivyro-release.py deploy
