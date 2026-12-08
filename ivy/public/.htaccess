@@ -4,6 +4,9 @@ RewriteEngine On
 RewriteRule ^(?:private|app|schema|tests)(?:/|$) - [F,L,NC]
 RewriteRule ^api/(?!index\.php$).+ api/index.php [L,QSA]
 RewriteRule ^media/(?!index\.php$).+ media/index.php [L,QSA]
+RewriteRule ^admin/members/?$ member/index.php [L,QSA]
+RewriteRule ^member/(signup|login|profile|logout)/?$ member/index.php [L,QSA]
+RewriteRule ^member/oauth(?:(?:/(?:kakao|naver)(?:/callback)?)|/(?:complete|result))/?$ oauth/index.php [L,QSA]
 RewriteRule ^admin/?$ admin/index.php [L,QSA]
 RewriteRule ^apply/?$ apply/index.html [L,QSA]
 <IfModule mod_headers.c>

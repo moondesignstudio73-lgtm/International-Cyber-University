@@ -1,5 +1,6 @@
 import {mkdir,writeFile,copyFile} from 'node:fs/promises';
 import {renderPage,renderApplicationPage,styles,clientScript} from '../worker/ui.mjs';
+import {membersStyles} from '../worker/members-ui.mjs';
 const root=new URL('../ivy/',import.meta.url);
 const file=(p)=>new URL(p,root);
 await mkdir(file('public/apply'),{recursive:true});
@@ -7,6 +8,7 @@ await mkdir(file('app'),{recursive:true});
 await writeFile(file('public/index.html'),renderPage());
 await writeFile(file('public/apply/index.html'),renderApplicationPage());
 await writeFile(file('public/style.css'),styles);
+await writeFile(file('public/members.css'),membersStyles);
 const csrfPattern="'Content-Type':'application/json'";
 if(!clientScript.includes(csrfPattern)) throw new Error('Frontend API integration changed');
 const js=clientScript.replace(csrfPattern,csrfPattern+", 'X-CSRF-Token':document.body.dataset.csrf||''");

@@ -1,8 +1,8 @@
 # 26학번 커뮤니티 · 아이비호스팅 설치
 
-이 폴더는 Linux Apache(mod_rewrite), PHP 8.0+, MariaDB/MySQL(InnoDB, utf8mb4), PDO MySQL, 세션, Fileinfo, OpenSSL(AES-256-GCM), GD(JPEG/PNG, WebP는 가능할 때), HTTPS를 기준으로 합니다. 홈페이지 열람에는 계정이 필요 없지만 운영 도구는 별도로 인증합니다.
+이 폴더는 Linux Apache(mod_rewrite), PHP 8.0+, MariaDB/MySQL(InnoDB, utf8mb4), PDO MySQL, PHP cURL(간편로그인), 세션, Fileinfo, OpenSSL(AES-256-GCM), GD(JPEG/PNG, WebP는 가능할 때), HTTPS를 기준으로 합니다. 홈페이지 열람에는 계정이 필요 없지만 운영 도구는 별도로 인증합니다.
 
-1. 새 빈 데이터베이스 또는 이 사이트용 전용 스키마를 준비하고, 호스팅 제공 도구에서 `schema/mysql.sql`을 적용합니다. 다른 홈페이지 DB와 공유하거나 운영 자료를 Git에 저장하지 않습니다.
+1. 새 빈 데이터베이스 또는 이 사이트용 전용 스키마를 준비하고, 호스팅 제공 도구에서 `schema/mysql.sql`과 `schema/002_members.sql`을 순서대로 적용합니다. 다른 홈페이지 DB와 공유하거나 운영 자료를 Git에 저장하지 않습니다.
 2. `public/`의 **내용**만 사이트의 문서 루트에 올립니다. 고정 루트가 `www/`라면 `www`가 `public` 역할을 하며, `app/`은 같은 상위 경로의 형제 디렉터리입니다. `schema/`, 업로드 저장소, 설정 파일은 문서 루트 밖에 둡니다.
 3. 상위 경로에서만 읽을 수 있는 `config.private.php`에 연결값을 구성합니다. 키 이름과 제약은 `app/bootstrap.php`를 확인합니다. MariaDB 호스트 및 DB 계정 값은 실제 호스팅 관리 화면에서 확인합니다. HTTPS 정식 주소를 정확히 지정합니다. 임원 신청을 받으려면 별도의 `application_key`(개별 무작위 키, 64자리 16진수)를 비공개 설정에 추가합니다. 이 키, 운영 비밀번호 및 DB 접속값을 Git에 등록하지 않습니다. 기본 운영자 비밀번호나 공개 초기 설치 화면을 만들지 않습니다.
 4. HTTPS와 인증된 SFTP 경로를 확인한 뒤, 공개 홈·포스터·공지/게시판/사진 주소부터 확인합니다. 운영진은 `/admin`에서 로그인합니다. 테스트 글과 사진은 비공개 검토함에서 유출되지 않는지 확인하고 테스트 데이터는 운영에 남기지 않습니다.
@@ -17,3 +17,14 @@
 ## 화면 재생성
 
 프로젝트 루트에서 Node.js 18 이상으로 `node scripts/build-ivy.mjs`를 실행합니다. API 응답 계약과 인증 조건을 바꾸는 경우 PHP와 브라우저를 함께 검수합니다.
+
+
+## 회원과 간편로그인
+
+- 신규 회원은 운영자 승인 전 안내를 표시합니다. 닉네임이 비면 성함으로 설정되고, 로그인 후 수정할 수 있습니다. 이름이 공개 게시판에 자동 표시되지는 않습니다. 일반 회원과 `/admin` 운영자 인증은 완전히 별개입니다.
+- 비공개 설정에 `member_key`를 독립 무작위 64자리 16진수로 지정합니다. `rate_key`, `application_key`와 재사용하지 않습니다.
+- 카카오·네이버는 각각 이 사이트 전용 앱을 사용합니다. 최종 운영 HTTPS 주소가 확인된 후, 공급자 콘솔에 아래 경로 전체를 정확히 등록합니다. 학교나 다른 제작 사이트의 앱·키를 재사용하지 않습니다.
+  - 카카오: `<운영 HTTPS 주소>/member/oauth/kakao/callback`
+  - 네이버: `<운영 HTTPS 주소>/member/oauth/naver/callback`
+- 비공개 서버 설정의 `oauth.kakao` / `oauth.naver`에 각각 `enabled`, `client_id`, `client_secret`을 설정합니다. 앱 등록과 실제 테스트 전에는 비활성으로 둡니다. 값은 Git·채팅·브라우저 코드에 입력하지 않습니다. 동일 이메일로 기존 계정을 자동 연결하거나 운영자 권한을 부여하지 않습니다.
+- [카카오 개발 문서](https://developers.kakao.com/docs/ko/kakaologin/prerequisite)와 [네이버 로그인 개발 가이드](https://developers.naver.com/docs/login/devguide/devguide.md) 기준으로 동의 거절·신규 가입·기존 로그인·로그아웃 및 사용 가능한 앱 범위를 확인한 뒤만 공개 버튼을 켭니다.

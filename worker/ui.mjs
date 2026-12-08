@@ -14,9 +14,9 @@ export function renderPage({admin=false, csrfToken=''}={}) {
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="head"><div class="wrap head-inner">
 <a href="/" class="brand" aria-label="사회복지학과 26학번 홈"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><span><strong>사회복지학과 26학번</strong><small>국제사이버대학교 · 학우 커뮤니티</small></span></a>
-<nav aria-label="주 메뉴"><a href="/#recruit">운영진 모집</a><a href="/#notice" data-board-link="notice">공지</a><a href="/#discussion" data-board-link="discussion">게시판</a><a href="/#photo" data-board-link="photo">활동사진</a></nav></div></header>
+<nav aria-label="주 메뉴"><a href="/#recruit">운영진 모집</a><a href="/#notice" data-board-link="notice">공지</a><a href="/#discussion" data-board-link="discussion">게시판</a><a href="/#photo" data-board-link="photo">활동사진</a><a class="member-nav-link" href="/member/login">회원가입 · 로그인</a></nav></div></header>
 <main id="main" class="wrap">
-${admin ? `<section class="admin panel" aria-labelledby="admin-title"><div class="eyebrow"><span class="status-dot"></span>운영 도구</div><h1 id="admin-title">커뮤니티 운영</h1><p>신청서는 내부 검토용입니다. 게시물과 사진만 승인 뒤 공개 목록에 표시됩니다.</p><p><a href="/">공개 홈 열기</a> · <a href="/signout-with-chatgpt?return_to=%2F" target="_top">운영자 로그아웃</a></p>
+${admin ? `<section class="admin panel" aria-labelledby="admin-title"><div class="eyebrow"><span class="status-dot"></span>운영 도구</div><h1 id="admin-title">커뮤니티 운영</h1><p>신청서는 내부 검토용입니다. 게시물과 사진만 승인 뒤 공개 목록에 표시됩니다.</p><p><a href="/">공개 홈 열기</a> · <a href="/admin/members">회원 관리</a> · <a href="/signout-with-chatgpt?return_to=%2F" target="_top">운영자 로그아웃</a></p>
 <div class="admin-grid"><section><h2>검토 대기</h2><p id="queue-status" role="status" aria-live="polite"></p><div id="queue"></div></section><section><h2>공지 작성</h2><form id="notice-form"><label>제목<input name="title" required maxlength="100"></label><label>내용<textarea name="body" required maxlength="3000" rows="5"></textarea></label><label class="check"><input type="checkbox" name="pinned" value="true"> 상단 고정</label><button type="submit" class="button primary">공지 게시</button><p class="message" role="status" aria-live="polite"></p></form></section></div></section>` : `
 <section class="hero" aria-labelledby="hero-title">
 <div class="hero-copy"><div class="eyebrow"><span class="status-dot"></span>국제사이버대학교 사회복지학과</div>
@@ -32,7 +32,7 @@ ${admin ? `<section class="admin panel" aria-labelledby="admin-title"><div class
 <section class="recruit section" id="recruit" aria-labelledby="recruit-title"><div><div class="eyebrow"><span class="status-dot"></span>2027 · 26학번 커뮤니티 운영진 모집</div><h2 id="recruit-title">혼자 하던 공부,<br>함께 웃으며 채워가요.</h2><p>학우들과 소통하고 커뮤니티 활동을 함께 만들어 갈 26학번 학우를 기다립니다. 경험보다는 함께 나누고 싶은 마음이면 충분해요.</p></div>
 <div class="recruit-card"><span class="num">CLASS / 26</span><dl><dt>모집 대상</dt><dd>국제사이버대학교 사회복지학과 26학번 학우</dd><dt>지원 방법</dt><dd>아래 버튼에서 관심 의사를 남겨 주세요.</dd></dl><a class="button primary" href="/apply">임원 신청하기</a><small>신청 내용은 운영진만 확인합니다.</small></div></section>
 <section class="board section" id="community" aria-labelledby="board-title"><div class="board-head"><div><div class="eyebrow"><span class="status-dot"></span>학우 커뮤니티</div><h2 id="board-title">우리의 게시판</h2></div><button type="button" id="compose" class="button primary" data-compose="discussion">새 글 제안</button></div>
-<nav class="board-tabs" aria-label="게시판 분류"><a href="#notice" data-board-link="notice" aria-current="page">공지사항</a><a href="#discussion" data-board-link="discussion">정보 공유 · 자유</a><a href="#photo" data-board-link="photo">활동사진</a></nav>
+<nav class="board-tabs" aria-label="게시판 분류"><a href="#notice" data-board-link="notice" aria-current="page">공지사항</a><a href="#discussion" data-board-link="discussion">정보 공유 · 자유</a><a href="#photo" data-board-link="photo">활동사진</a><a class="member-nav-link" href="/member/login">회원가입 · 로그인</a></nav>
 <div class="board-utility">${schoolNoticeLink}</div>
 <p id="board-status" class="board-status" role="status" aria-live="polite">공지사항을 불러오는 중입니다.</p><div id="feed" aria-live="polite" aria-busy="true"></div>
 <noscript><p>게시판을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
@@ -64,7 +64,7 @@ export function renderApplicationPage(){
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="head"><div class="wrap head-inner">
 <a href="/" class="brand" aria-label="사회복지학과 26학번 홈"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><span><strong>사회복지학과 26학번</strong><small>국제사이버대학교 · 학우 커뮤니티</small></span></a>
-<nav aria-label="주 메뉴"><a href="/#recruit">운영진 모집</a><a href="/#notice">공지</a><a href="/#discussion">게시판</a><a href="/#photo">활동사진</a></nav></div></header>
+<nav aria-label="주 메뉴"><a href="/#recruit">운영진 모집</a><a href="/#notice">공지</a><a href="/#discussion">게시판</a><a href="/#photo">활동사진</a><a class="member-nav-link" href="/member/login">회원가입 · 로그인</a></nav></div></header>
 <main id="main" class="wrap application">
 <div class="apply-layout"><section class="apply-intro" aria-labelledby="apply-title">
 <a class="back-home" href="/#recruit">모집 안내로 돌아가기</a><div class="eyebrow"><span class="status-dot"></span>2027 · 커뮤니티 운영진 모집</div>
@@ -109,6 +109,7 @@ dialog{color:var(--paper);background:#202020;border:1px solid #68554c;border-top
 
 .footer-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 18px}.footer-links .operator-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;white-space:nowrap}.school-home{display:flex;align-items:center;gap:9px;min-height:44px;font-size:13px;white-space:nowrap;text-decoration:none}.school-home:hover>span:last-child{text-decoration:underline;color:#ffb490}.school-logo{width:145px;height:37px;display:grid;place-items:center;padding:4px 5px;border-radius:3px;background:#f6f4f0}.school-logo img{display:block;width:135px;height:27px;object-fit:contain}.board-utility{display:flex;justify-content:flex-end;border-bottom:1px solid #363431}.school-notice{min-height:44px;display:inline-flex;align-items:center;color:#f1eae1;font-size:13px;font-weight:730;padding:4px 7px;white-space:nowrap}.school-notice:hover{color:#ffa473}.foot-inner .brand-mini{flex:1 1 auto}.foot-inner .brand-mini>div{min-width:0}.foot-inner .footer-links{flex-shrink:0}
 @media(max-width:780px){.foot-inner{flex-wrap:wrap;justify-content:flex-start}.footer-links{justify-content:flex-start;gap:7px 17px}}
+.head nav .member-nav-link{color:#ffb18b}.head nav .member-nav-link:hover{text-decoration:underline}@media(max-width:460px){.head nav{gap:5px;flex-wrap:wrap}.head nav a{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.confetti{display:none!important}}
 `;
 
