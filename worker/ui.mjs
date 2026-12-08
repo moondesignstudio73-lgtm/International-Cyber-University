@@ -1,3 +1,4 @@
+const communityTitle = '국제 사이버 대학교 사회복지학과 26학번 커뮤니티 공간';
 const schoolHomeLink = `<a class="school-home" href="https://www.gjcu.ac.kr/index" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 홈페이지 (새 탭)"><span class="school-logo"><img src="/gjcu-logo.png" alt="" width="135" height="27" loading="lazy" decoding="async"></span><span>학교 홈페이지</span></a>`;
 const schoolNoticeLink = `<a class="school-notice" href="https://www.gjcu.ac.kr/05_uniLife/index?pageNum=1&amp;subNum=1" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 공식 공지 (새 탭)">학교 공식 공지</a>`;
 export function renderPage({admin=false, csrfToken=''}={}) {
@@ -8,28 +9,28 @@ export function renderPage({admin=false, csrfToken=''}={}) {
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="국제사이버대학교 사회복지학과 26학번 학우가 소식과 정보를 나누는 자율 커뮤니티.">
 <meta name="theme-color" content="#141414">
-<title>${admin?'운영 도구 | ':''}국제사이버대학교 사회복지학과 26학번</title>
+<title>${admin?'운영 도구 | ':''}${communityTitle}</title>
 <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
 </head><body data-admin="${admin?'yes':'no'}" data-csrf="${token}">
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="head"><div class="wrap head-inner">
 <a href="/" class="brand" aria-label="사회복지학과 26학번 홈"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><span><strong>사회복지학과 26학번</strong><small>국제사이버대학교 · 학우 커뮤니티</small></span></a>
-<nav aria-label="주 메뉴"><a href="/#recruit">운영진 모집</a><a href="/#notice" data-board-link="notice">공지</a><a href="/#discussion" data-board-link="discussion">게시판</a><a href="/#photo" data-board-link="photo">활동사진</a><a class="member-nav-link" href="/member/login">회원가입 · 로그인</a></nav></div></header>
+<nav aria-label="주 메뉴"><a href="/#recruit">임원 모집</a><a href="/#notice" data-board-link="notice">공지</a><a href="/#discussion" data-board-link="discussion">게시판</a><a href="/#photo" data-board-link="photo">활동사진</a><a href="/officers">임원 소개</a><a class="member-nav-link" href="/member/login">회원가입 · 로그인</a></nav></div></header>
 <main id="main" class="wrap">
 ${admin ? `<section class="admin panel" aria-labelledby="admin-title"><div class="eyebrow"><span class="status-dot"></span>운영 도구</div><h1 id="admin-title">커뮤니티 운영</h1><p>신청서는 내부 검토용입니다. 게시물과 사진만 승인 뒤 공개 목록에 표시됩니다.</p><p><a href="/">공개 홈 열기</a> · <a href="/admin/members">회원 관리</a> · <a href="/signout-with-chatgpt?return_to=%2F" target="_top">운영자 로그아웃</a></p>
 <div class="admin-grid"><section><h2>검토 대기</h2><p id="queue-status" role="status" aria-live="polite"></p><div id="queue"></div></section><section><h2>공지 작성</h2><form id="notice-form"><label>제목<input name="title" required maxlength="100"></label><label>내용<textarea name="body" required maxlength="3000" rows="5"></textarea></label><label class="check"><input type="checkbox" name="pinned" value="true"> 상단 고정</label><button type="submit" class="button primary">공지 게시</button><p class="message" role="status" aria-live="polite"></p></form></section></div></section>` : `
 <section class="hero" aria-labelledby="hero-title">
 <div class="hero-copy"><div class="eyebrow"><span class="status-dot"></span>국제사이버대학교 사회복지학과</div>
 <div class="hero-chip">26학번 학우 커뮤니티</div>
-<h1 id="hero-title">함께 배우고<span>.</span><br>함께 잇는 26.</h1>
-<p>수업 팁부터 학과 생활까지, 혼자 찾기 어려웠던 정보를 나누고 우리가 함께한 순간을 기록해요.</p>
+<h1 id="hero-title"><span class="title-line">국제 사이버 대학교</span> <span class="title-line">사회복지학과 26학번</span> <span class="title-line title-accent">커뮤니티 공간</span></h1>
+<p>함께 배우고, 함께 잇는 26학번. 수업 팁과 학과 소식을 나누고 우리가 함께한 순간을 기록해요.</p>
 <div class="hero-actions"><a class="button primary" href="/apply">임원 신청하기</a><a class="button secondary" href="#discussion" data-board-link="discussion">게시판 둘러보기</a></div>
 </div>
-<figure class="poster"><a href="/poster.webp" target="_blank" rel="noopener" aria-label="2027 사회복지학과 26학번 커뮤니티 운영진 모집 포스터 새 탭에서 크게 보기"><img src="/poster.webp" alt="2027 사회복지학과 26학번 커뮤니티 운영진 모집. 혼자 하던 공부, 함께 웃으며 채워가요." width="900" height="1200" fetchpriority="high"><span>포스터 크게 보기</span></a></figure>
+<figure class="poster"><a href="/poster.webp" target="_blank" rel="noopener" aria-label="2027 사회복지학과 26학번 커뮤니티 임원 모집 포스터 새 탭에서 크게 보기"><img src="/poster.webp" alt="2027 사회복지학과 26학번 커뮤니티 임원 모집. 혼자 하던 공부, 함께 웃으며 채워가요." width="900" height="1200" fetchpriority="high"><span>포스터 크게 보기</span></a></figure>
 </section>
 <div class="connector" aria-hidden="true"><span>ICU SOCIAL WELFARE</span><i></i><span>CLASS OF 26</span></div>
 <div class="quick"><a href="#notice" data-board-link="notice"><span class="num">01</span><span><b>공지사항</b><small>중요한 일정과 학과 소식</small></span></a><a href="#discussion" data-board-link="discussion"><span class="num">02</span><span><b>정보 공유</b><small>공부 팁과 자유로운 이야기</small></span></a><a href="#photo" data-board-link="photo"><span class="num">03</span><span><b>활동사진</b><small>함께한 날의 한 장면</small></span></a></div>
-<section class="recruit section" id="recruit" aria-labelledby="recruit-title"><div><div class="eyebrow"><span class="status-dot"></span>2027 · 26학번 커뮤니티 운영진 모집</div><h2 id="recruit-title">혼자 하던 공부,<br>함께 웃으며 채워가요.</h2><p>학우들과 소통하고 커뮤니티 활동을 함께 만들어 갈 26학번 학우를 기다립니다. 경험보다는 함께 나누고 싶은 마음이면 충분해요.</p></div>
+<section class="recruit section" id="recruit" aria-labelledby="recruit-title"><div><div class="eyebrow"><span class="status-dot"></span>2027 · 26학번 커뮤니티 임원 모집</div><h2 id="recruit-title">혼자 하던 공부,<br>함께 웃으며 채워가요.</h2><p>학우들과 소통하고 커뮤니티 활동을 함께 만들어 갈 26학번 학우를 기다립니다. 경험보다는 함께 나누고 싶은 마음이면 충분해요.</p></div>
 <div class="recruit-card"><span class="num">CLASS / 26</span><dl><dt>모집 대상</dt><dd>국제사이버대학교 사회복지학과 26학번 학우</dd><dt>지원 방법</dt><dd>아래 버튼에서 관심 의사를 남겨 주세요.</dd></dl><a class="button primary" href="/apply">임원 신청하기</a><small>신청 내용은 운영진만 확인합니다.</small></div></section>
 <section class="board section" id="community" aria-labelledby="board-title"><div class="board-head"><div><div class="eyebrow"><span class="status-dot"></span>학우 커뮤니티</div><h2 id="board-title">우리의 게시판</h2></div><button type="button" id="compose" class="button primary" data-compose="discussion">새 글 제안</button></div>
 <nav class="board-tabs" aria-label="게시판 분류"><a href="#notice" data-board-link="notice" aria-current="page">공지사항</a><a href="#discussion" data-board-link="discussion">정보 공유 · 자유</a><a href="#photo" data-board-link="photo">활동사진</a><a class="member-nav-link" href="/member/login">회원가입 · 로그인</a></nav>
@@ -59,19 +60,19 @@ export function renderApplicationPage(){
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#141414">
 <meta name="description" content="국제사이버대학교 사회복지학과 26학번 커뮤니티 운영진 지원.">
-<title>임원 신청하기 | 사회복지학과 26학번</title>
+<title>임원 신청하기 | ${communityTitle}</title>
 <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
 </head><body data-admin="no">
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="head"><div class="wrap head-inner">
 <a href="/" class="brand" aria-label="사회복지학과 26학번 홈"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><span><strong>사회복지학과 26학번</strong><small>국제사이버대학교 · 학우 커뮤니티</small></span></a>
-<nav aria-label="주 메뉴"><a href="/#recruit">운영진 모집</a><a href="/#notice">공지</a><a href="/#discussion">게시판</a><a href="/#photo">활동사진</a><a class="member-nav-link" href="/member/login">회원가입 · 로그인</a></nav></div></header>
+<nav aria-label="주 메뉴"><a href="/#recruit">임원 모집</a><a href="/#notice">공지</a><a href="/#discussion">게시판</a><a href="/#photo">활동사진</a><a href="/officers">임원 소개</a><a class="member-nav-link" href="/member/login">회원가입 · 로그인</a></nav></div></header>
 <main id="main" class="wrap application">
 <div class="apply-layout"><section class="apply-intro" aria-labelledby="apply-title">
-<a class="back-home" href="/#recruit">모집 안내로 돌아가기</a><div class="eyebrow"><span class="status-dot"></span>2027 · 커뮤니티 운영진 모집</div>
+<a class="back-home" href="/#recruit">모집 안내로 돌아가기</a><div class="eyebrow"><span class="status-dot"></span>2027 · 커뮤니티 임원 모집</div>
 <h1 id="apply-title">임원<br>신청하기<span>.</span></h1>
 <p>함께 배우고 서로 잇는 26학번 커뮤니티를 만들어 갈 학우를 기다립니다.</p>
-<p class="apply-note">학우 자율 운영진 모집으로, 학교 및 총학생회의 공식 임원 선거가 아닙니다.</p></section>
+<p class="apply-note">학우 자율 임원 모집으로, 학교 및 총학생회의 공식 임원 선거가 아닙니다.</p></section>
 <section class="apply-card" aria-labelledby="application-card-title">
 <form id="application-form" aria-describedby="application-privacy">
 <div class="apply-index"><span aria-hidden="true">26 / 2027</span><span>비공개 접수</span></div>
@@ -113,6 +114,9 @@ dialog{color:var(--paper);background:#202020;border:1px solid #68554c;border-top
 @media(max-width:780px){.foot-inner{flex-wrap:wrap;justify-content:flex-start}.footer-links{justify-content:flex-start;gap:7px 17px}}
 .head nav .member-nav-link{color:#ffb18b}.head nav .member-nav-link:hover{text-decoration:underline}@media(max-width:460px){.head nav{gap:5px;flex-wrap:wrap}.head nav a{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.confetti{display:none!important}}
+
+.hero #hero-title{font-size:clamp(2rem,5.8vw,4.55rem);letter-spacing:-.075em;line-height:1.16}.hero #hero-title .title-line{display:block;color:var(--paper);overflow-wrap:normal;word-break:keep-all}.hero #hero-title .title-accent{color:var(--orange)}
+@media(max-width:540px){.hero #hero-title{font-size:clamp(1.7rem,8.1vw,2.72rem)}}
 `;
 
 export const clientScript = String.raw`
@@ -123,7 +127,7 @@ const $$=(s,c=document)=>[...c.querySelectorAll(s)];
 const create=(tag,text,cls)=>{const n=document.createElement(tag); if(text!=null)n.textContent=String(text);if(cls)n.className=cls;return n;};
 const datefmt=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'short',day:'numeric',timeZone:'Asia/Seoul'});
 const publicLabels={notice:'공지사항',discussion:'정보 공유 · 자유',photo:'활동사진'};
-const allLabels={...publicLabels,interest:'운영진 지원 의사',application:'임원 신청서'};
+const allLabels={...publicLabels,interest:'임원 지원 의사',application:'임원 신청서'};
 const timeoutMs=12000;
 const fmt=(x)=>{if(typeof x!=='string'&&typeof x!=='number')return ''; const d=new Date(x);return Number.isFinite(+d)?datefmt.format(d):'';};
 function alertIn(el,text,error=false){if(!el)return;el.dataset.error=error?'yes':'no';el.textContent=text;}

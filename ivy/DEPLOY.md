@@ -28,3 +28,7 @@
   - 네이버: `<운영 HTTPS 주소>/member/oauth/naver/callback`
 - 비공개 서버 설정의 `oauth.kakao` / `oauth.naver`에 각각 `enabled`, `client_id`, `client_secret`을 설정합니다. 앱 등록과 실제 테스트 전에는 비활성으로 둡니다. 값은 Git·채팅·브라우저 코드에 입력하지 않습니다. 동일 이메일로 기존 계정을 자동 연결하거나 운영자 권한을 부여하지 않습니다.
 - [카카오 개발 문서](https://developers.kakao.com/docs/ko/kakaologin/prerequisite)와 [네이버 로그인 개발 가이드](https://developers.naver.com/docs/login/devguide/devguide.md) 기준으로 동의 거절·신규 가입·기존 로그인·로그아웃 및 사용 가능한 앱 범위를 확인한 뒤만 공개 버튼을 켭니다.
+
+## 임원 소개
+
+`/officers`는 운영자가 개인정보 공개 범위를 확인한 뒤 웹루트 밖의 비공개 설정 `officers` 배열에서만 이름을 읽습니다. 키는 representative, deputy, secretary, auditor, planning, welfare, officer이고 값은 해당 직책의 이름 배열입니다. 실제 이름·연락처는 GitHub나 웹루트의 설정 파일에는 저장하지 않습니다.

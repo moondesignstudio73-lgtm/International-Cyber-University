@@ -6,7 +6,7 @@ const $$=(s,c=document)=>[...c.querySelectorAll(s)];
 const create=(tag,text,cls)=>{const n=document.createElement(tag); if(text!=null)n.textContent=String(text);if(cls)n.className=cls;return n;};
 const datefmt=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'short',day:'numeric',timeZone:'Asia/Seoul'});
 const publicLabels={notice:'공지사항',discussion:'정보 공유 · 자유',photo:'활동사진'};
-const allLabels={...publicLabels,interest:'운영진 지원 의사',application:'임원 신청서'};
+const allLabels={...publicLabels,interest:'임원 지원 의사',application:'임원 신청서'};
 const timeoutMs=12000;
 const fmt=(x)=>{if(typeof x!=='string'&&typeof x!=='number')return ''; const d=new Date(x);return Number.isFinite(+d)?datefmt.format(d):'';};
 function alertIn(el,text,error=false){if(!el)return;el.dataset.error=error?'yes':'no';el.textContent=text;}
