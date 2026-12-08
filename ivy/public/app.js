@@ -119,10 +119,29 @@ if(document.body.dataset.admin==='yes'){
 }
 
 const board=$('#community'), feed=$('#feed'), status=$('#board-status'), write=$('#compose');
-let current=null, sequence=0;
+let current=null, sequence=0, schoolChecked=false;
+const schoolMirror=$('#school-mirror'), schoolList=$('#school-mirror-list');
+async function schoolNews(){
+  if(schoolChecked||!schoolMirror||!schoolList)return;schoolChecked=true;
+  try{
+    const data=await req('/school-notices?format=json');
+    if(!Array.isArray(data?.notices))return;
+    const observed=data.notices.filter(item=>typeof item?.sourceURL==='string'&&
+      /^https:\/\/www\.gjcu\.ac\.kr\/05_uniLife\/showBoardDetail\?code=C0&num=[1-9][0-9]{0,17}$/.test(item.sourceURL)
+      &&typeof item.title==='string'&&typeof item.summary==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(item.publishedDate)).slice(0,3);
+    if(!observed.length)return;
+    for(const item of observed){
+      const li=create('li'), a=create('a',item.title);a.href=item.sourceURL;a.rel='noopener noreferrer';a.target='_blank';
+      const when=create('time',item.publishedDate);when.dateTime=item.publishedDate;
+      li.append(when,a,create('p',item.summary));schoolList.append(li);
+    }
+    if(current==='notice')schoolMirror.hidden=false;
+  }catch(e){schoolChecked=false;}
+}
 async function show(type){
   if(!Object.hasOwn(publicLabels,type))return;
   current=type; const ticket=++sequence;
+  if(schoolMirror){schoolMirror.hidden=type!=='notice'||!schoolList.childNodes.length;if(type==='notice')void schoolNews();}
   $$('.board-tabs [data-board-link]').forEach(x=>x.dataset.boardLink===type?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   write.hidden=type==='notice';write.dataset.compose=type;write.textContent=type==='photo'?'활동사진 제안':'새 글 제안';
   feed.setAttribute('aria-busy','true');feed.replaceChildren();alertIn(status,publicLabels[type]+'을 불러오는 중입니다.');

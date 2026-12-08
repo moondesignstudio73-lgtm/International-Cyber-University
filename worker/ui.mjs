@@ -34,6 +34,7 @@ ${admin ? `<section class="admin panel" aria-labelledby="admin-title"><div class
 <section class="board section" id="community" aria-labelledby="board-title"><div class="board-head"><div><div class="eyebrow"><span class="status-dot"></span>학우 커뮤니티</div><h2 id="board-title">우리의 게시판</h2></div><button type="button" id="compose" class="button primary" data-compose="discussion">새 글 제안</button></div>
 <nav class="board-tabs" aria-label="게시판 분류"><a href="#notice" data-board-link="notice" aria-current="page">공지사항</a><a href="#discussion" data-board-link="discussion">정보 공유 · 자유</a><a href="#photo" data-board-link="photo">활동사진</a><a class="member-nav-link" href="/member/login">회원가입 · 로그인</a></nav>
 <div class="board-utility">${schoolNoticeLink}</div>
+<section class="school-mirror" id="school-mirror" aria-labelledby="school-mirror-title" hidden><h3 id="school-mirror-title">학교 공식 공지</h3><p>대학 홈페이지에서 확인한 공지 링크입니다.</p><ul id="school-mirror-list"></ul><a href="/school-notices" class="school-notice">학교 공지 전체 보기</a></section>
 <p id="board-status" class="board-status" role="status" aria-live="polite">공지사항을 불러오는 중입니다.</p><div id="feed" aria-live="polite" aria-busy="true"></div>
 <noscript><p>게시판을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
 </section>`}
@@ -107,6 +108,7 @@ dialog{color:var(--paper);background:#202020;border:1px solid #68554c;border-top
 @media(max-width:540px){.wrap{width:calc(100% - 36px)}.hero{grid-template-columns:1fr;gap:31px}.hero h1{font-size:clamp(39px,11.8vw,62px)}.hero p{font-size:15px}.poster{justify-self:center;width:min(100% - 12px,300px)}.quick{grid-template-columns:1fr}.quick a{min-height:59px;padding-inline:17px}.quick a span:nth-child(2){display:flex;align-items:baseline;flex-wrap:wrap;column-gap:9px}.recruit{grid-template-columns:1fr}.recruit-card{padding:18px}.connector{font-size:9px;gap:10px}.board{margin-bottom:53px}.board-head>.button{font-size:13px;padding-inline:12px}.foot-inner{align-items:flex-start;flex-wrap:wrap;gap:10px}.board-tabs{gap:9px}.board-tabs a{font-size:13px;padding-inline:5px}.photo-card figcaption{padding:10px}.photo-card h3{font-size:16px}.photo-card .copy{font-size:14px}}
 .application{min-height:72vh}.apply-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(25px,6vw,90px);padding:56px 0 70px;align-items:start}.apply-intro .back-home{display:inline-flex;align-items:center;min-height:44px;margin:0 0 27px;color:var(--soft)}.apply-intro h1{font-size:clamp(56px,8.5vw,114px);font-weight:900;letter-spacing:-.092em;line-height:.99;margin:20px 0 27px}.apply-intro p{max-width:32ch;color:#ded7ce;font-size:18px;word-break:keep-all}.apply-intro .apply-note{font-size:14px;color:var(--soft);margin-top:22px}.apply-card{position:relative;background:#1c1b1a;border:1px solid #5e5147;border-top:4px solid var(--orange);padding:clamp(20px,3.2vw,35px);overflow:hidden}.apply-index{display:flex;justify-content:space-between;gap:12px;color:#fa9965;font-weight:840;letter-spacing:.025em;font-size:13px}.apply-card h2{margin:12px 0 0;font-size:clamp(27px,4.8vw,37px);line-height:1.2;letter-spacing:-.067em}.apply-card form>.muted{margin-block:6px 16px;font-size:14px}.application-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.application-fields label{min-width:0}.application-privacy{padding:15px;background:#242321;border:1px solid #534a43;margin:16px 0;font-size:13px;color:#ded8d0}.application-privacy strong{font-size:14px;color:var(--paper)}.application-privacy dl{display:grid;grid-template-columns:65px 1fr;gap:4px 9px;margin:8px 0}.application-privacy dt{color:#ffc2a2}.application-privacy dd{margin:0}.application-privacy p{margin:9px 0 0}.apply-submit{width:100%;margin-top:5px}.apply-success{text-align:center;position:relative;padding:42px 6px 52px;min-height:328px}.apply-success h2,.apply-success p,.apply-success>a,.apply-ok{position:relative;z-index:1}.apply-success p{color:var(--soft);margin:12px 0 24px}.apply-ok{margin-inline:auto;display:grid;place-items:center;width:55px;height:55px;border-radius:50%;background:var(--orange);color:#141414;font-size:28px;font-weight:900}.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}.confetti span{position:absolute;top:33%;left:50%;width:var(--w);height:var(--h);background:var(--c);opacity:0;transform-origin:center;animation:burst var(--duration) cubic-bezier(.22,.7,.37,1) var(--delay) forwards}.confetti span:nth-child(3n){border-radius:50%}@keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0deg)}45%{opacity:1;transform:translate(var(--mx),var(--my)) rotate(var(--r))}93%{opacity:.84}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(calc(var(--r)*2))}}@media(max-width:740px){.apply-layout{grid-template-columns:1fr;padding-top:29px}.apply-intro h1 br{display:none}.apply-intro .back-home{margin-bottom:13px}.apply-intro h1{font-size:clamp(41px,10vw,74px);margin:13px 0 14px}.apply-intro p{font-size:16px;margin-block:10px}.apply-intro .apply-note{margin-top:10px}}@media(max-width:380px){.application-fields{grid-template-columns:1fr}}
 
+.school-mirror{margin:1.3rem 0;padding:1.1rem 1.25rem;border:1px solid var(--line);border-left:2px solid var(--orange)}.school-mirror h3{margin:0}.school-mirror p{color:var(--muted);margin:.35rem 0}.school-mirror ul{list-style:none;padding:0}.school-mirror li{padding:.55rem 0;border-top:1px solid var(--line)}.school-mirror time{display:block;font-size:.78rem;color:var(--muted);margin:.3rem 0}.school-mirror a{font-weight:700}
 .footer-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 18px}.footer-links .operator-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;white-space:nowrap}.school-home{display:flex;align-items:center;gap:9px;min-height:44px;font-size:13px;white-space:nowrap;text-decoration:none}.school-home:hover>span:last-child{text-decoration:underline;color:#ffb490}.school-logo{width:145px;height:37px;display:grid;place-items:center;padding:4px 5px;border-radius:3px;background:#f6f4f0}.school-logo img{display:block;width:135px;height:27px;object-fit:contain}.board-utility{display:flex;justify-content:flex-end;border-bottom:1px solid #363431}.school-notice{min-height:44px;display:inline-flex;align-items:center;color:#f1eae1;font-size:13px;font-weight:730;padding:4px 7px;white-space:nowrap}.school-notice:hover{color:#ffa473}.foot-inner .brand-mini{flex:1 1 auto}.foot-inner .brand-mini>div{min-width:0}.foot-inner .footer-links{flex-shrink:0}
 @media(max-width:780px){.foot-inner{flex-wrap:wrap;justify-content:flex-start}.footer-links{justify-content:flex-start;gap:7px 17px}}
 .head nav .member-nav-link{color:#ffb18b}.head nav .member-nav-link:hover{text-decoration:underline}@media(max-width:460px){.head nav{gap:5px;flex-wrap:wrap}.head nav a{font-size:12px}}
@@ -234,10 +236,29 @@ if(document.body.dataset.admin==='yes'){
 }
 
 const board=$('#community'), feed=$('#feed'), status=$('#board-status'), write=$('#compose');
-let current=null, sequence=0;
+let current=null, sequence=0, schoolChecked=false;
+const schoolMirror=$('#school-mirror'), schoolList=$('#school-mirror-list');
+async function schoolNews(){
+  if(schoolChecked||!schoolMirror||!schoolList)return;schoolChecked=true;
+  try{
+    const data=await req('/school-notices?format=json');
+    if(!Array.isArray(data?.notices))return;
+    const observed=data.notices.filter(item=>typeof item?.sourceURL==='string'&&
+      /^https:\/\/www\.gjcu\.ac\.kr\/05_uniLife\/showBoardDetail\?code=C0&num=[1-9][0-9]{0,17}$/.test(item.sourceURL)
+      &&typeof item.title==='string'&&typeof item.summary==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(item.publishedDate)).slice(0,3);
+    if(!observed.length)return;
+    for(const item of observed){
+      const li=create('li'), a=create('a',item.title);a.href=item.sourceURL;a.rel='noopener noreferrer';a.target='_blank';
+      const when=create('time',item.publishedDate);when.dateTime=item.publishedDate;
+      li.append(when,a,create('p',item.summary));schoolList.append(li);
+    }
+    if(current==='notice')schoolMirror.hidden=false;
+  }catch(e){schoolChecked=false;}
+}
 async function show(type){
   if(!Object.hasOwn(publicLabels,type))return;
   current=type; const ticket=++sequence;
+  if(schoolMirror){schoolMirror.hidden=type!=='notice'||!schoolList.childNodes.length;if(type==='notice')void schoolNews();}
   $$('.board-tabs [data-board-link]').forEach(x=>x.dataset.boardLink===type?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   write.hidden=type==='notice';write.dataset.compose=type;write.textContent=type==='photo'?'활동사진 제안':'새 글 제안';
   feed.setAttribute('aria-busy','true');feed.replaceChildren();alertIn(status,publicLabels[type]+'을 불러오는 중입니다.');

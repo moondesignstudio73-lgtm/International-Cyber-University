@@ -9,6 +9,7 @@ RewriteRule ^member/(signup|login|profile|logout)/?$ member/index.php [L,QSA]
 RewriteRule ^member/oauth(?:(?:/(?:kakao|naver)(?:/callback)?)|/(?:complete|result))/?$ oauth/index.php [L,QSA]
 RewriteRule ^admin/?$ admin/index.php [L,QSA]
 RewriteRule ^apply/?$ apply/index.html [L,QSA]
+RewriteRule ^school-notices/?$ school-notices/index.php [L,QSA]
 <IfModule mod_headers.c>
 Header always set X-Robots-Tag "noindex, nofollow, noarchive"
 Header always set X-Content-Type-Options "nosniff"
