@@ -1,0 +1,13 @@
+/node_modules/
+/dist/
+/.wrangler/
+.env
+.env.*
+!.env.example
+**/config.private.php
+**/owner.sha256
+**/private-config.php
+**/private-uploads/
+*.sqlite
+*.sqlite3
+*.log
