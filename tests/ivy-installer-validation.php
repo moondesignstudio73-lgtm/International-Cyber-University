@@ -255,6 +255,12 @@ try {
     test('Guarded offline bundle requires complete fresh proof for its exact layout',function()use($prepare,$guardedOptions,$fixture){$result=$prepare(array_replace($guardedOptions,['bundle-output'=>$fixture.DIRECTORY_SEPARATOR.'guarded-bundle']));verify($result['code']===0,'Valid synthetic guarded bundle rejected');});
     test('Guarded offline proof cannot authorize a different storage path',function()use($prepare,$guardedOptions,$fixture){$result=$prepare(array_replace($guardedOptions,['media-dir'=>'/accounts/university26/public_html/private/arbitrary','bundle-output'=>$fixture.DIRECTORY_SEPARATOR.'wrong-guarded-bundle']));verify($result['code']!==0,'Proof authorized a different storage path');});
     test('Stale offline proof cannot prepare a guarded installation',function()use($prepare,$guardedOptions,$fixture,$offlineProof,$proof){file_put_contents($offlineProof,json_encode(array_replace($proof,['verified_at'=>time()-3601]),JSON_THROW_ON_ERROR));$result=$prepare(array_replace($guardedOptions,['bundle-output'=>$fixture.DIRECTORY_SEPARATOR.'stale-guarded-bundle']));verify($result['code']!==0,'Stale proof prepared guarded installation');file_put_contents($offlineProof,json_encode($proof,JSON_THROW_ON_ERROR));});
+    test('Real HTTP session cookies remain unique and preserve CSRF through regeneration',function(){
+        $process=proc_open([PHP_BINARY,'-n',__DIR__.'/ivy-installer-session-http.php'],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes);
+        verify(is_resource($process),'Cannot start local HTTP session regression');fclose($pipes[0]);$out=stream_get_contents($pipes[1]);$error=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);
+        verify(proc_close($process)===0&&str_starts_with($out,'Installer HTTP session checks passed:'),'Local HTTP session regression failed');
+        echo $out;
+    });
     if(DIRECTORY_SEPARATOR==='\\'){
         skipped('POSIX 0700/0600, symlink and full install-state checks require Linux; Windows mode bits do not prove private ACLs');
     }else{

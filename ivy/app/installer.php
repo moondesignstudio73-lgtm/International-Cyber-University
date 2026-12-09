@@ -117,7 +117,32 @@ function installerSession(array $context): void {
     session_cache_limiter('nocache');
     if(!session_start())throw new RuntimeException('Installation session unavailable');
     if(!isset($_SESSION['created'])||time()-(int)$_SESSION['created']>1800){
-        session_regenerate_id(true);$_SESSION=['created'=>time(),'csrf'=>bin2hex(random_bytes(32))];
+        if(!session_regenerate_id(true))throw new RuntimeException('Installation session regeneration failed');
+        $_SESSION=['created'=>time(),'csrf'=>bin2hex(random_bytes(32))];
+    }
+    installerNormalizeSessionCookie();
+}
+function installerNormalizeSessionCookie(): void {
+    // Some SAPIs retain both the initial and regenerated session cookies.
+    // Send only PHP's final live cookie, preserving its native attributes and
+    // every unrelated Set-Cookie header (including similar cookie names).
+    $cookies=[];$installerIndexes=[];$lastValue=null;
+    foreach(headers_list() as $header){
+        if(stripos($header,'Set-Cookie:')!==0)continue;
+        $cookies[]=$header;
+        if(preg_match('/\AICU26_INSTALL=([^;]*)(?:;|\z)/D',ltrim(substr($header,11)),$match)){
+            $installerIndexes[]=count($cookies)-1;$lastValue=$match[1];
+        }
+    }
+    if($installerIndexes===[])return;
+    if(session_status()!==PHP_SESSION_ACTIVE||!hash_equals(session_id(),(string)$lastValue))
+        throw new RuntimeException('Installation session cookie does not match the active session');
+    if(count($installerIndexes)<2)return;
+    if(headers_sent())throw new RuntimeException('Installation session cookie headers already sent');
+    $lastIndex=$installerIndexes[count($installerIndexes)-1];
+    header_remove('Set-Cookie');
+    foreach($cookies as $index=>$header){
+        if($index===$lastIndex||!in_array($index,$installerIndexes,true))header($header,false);
     }
 }
 function installerWritePrivate(string $path,string $bytes): void {
