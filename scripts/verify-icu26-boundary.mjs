@@ -42,21 +42,24 @@ if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||time()>${expires_at}||
 try{
  if(strtolower((string)($_SERVER['HTTP_HOST']??''))!=='university26.ivyro.net'||
   (!in_array(strtolower((string)($_SERVER['HTTPS']??'')),['on','1'],true)&&(int)($_SERVER['SERVER_PORT']??0)!==443))throw new RuntimeException();
- $root=realpath((string)($_SERVER['DOCUMENT_ROOT']??''));
- if($root===false||$root!==__DIR__||is_link(__DIR__)||!is_dir($root))throw new RuntimeException();
+ $rawRoot=(string)($_SERVER['DOCUMENT_ROOT']??'');$root=realpath($rawRoot);
+ if($root===false||rtrim($rawRoot,'/')!==$root||is_link($rawRoot)||$root!==__DIR__||is_link(__DIR__)||!is_dir($root))throw new RuntimeException();
  $app=$root.'/app';$private=$root.'/private';$guard="Options -Indexes\\nRequire all denied\\n";
  foreach([$app,$private] as $dir){
   if(realpath($dir)!==$dir||is_link($dir)||!is_dir($dir)||!is_readable($dir)||!is_writable($dir))throw new RuntimeException();
   if($dir===$private&&(fileperms($dir)&0077)!==0)throw new RuntimeException();
+  // Check this site's complete path through DOCUMENT_ROOT, inclusive. Hosting
+  // ancestors above it may intentionally be outside PHP's open_basedir scope.
   for($part=$dir;;$part=dirname($part)){
+   if($part!==$root&&strpos($part,$root.'/')!==0)throw new RuntimeException();
    $mode=fileperms($part);if($mode===false||($mode&0022)!==0)throw new RuntimeException();
-   if($part===dirname($part))break;
+   if($part===$root)break;
   }
-  $file=$dir.'/.htaccess';
-  if(is_link($file)||!is_file($file)||!is_readable($file)||(fileperms($file)&0022)!==0||file_get_contents($file)!==$guard)throw new RuntimeException();
+  $file=$dir.'/.htaccess';$mode=fileperms($file);
+  if($mode===false||is_link($file)||!is_file($file)||!is_readable($file)||($mode&0022)!==0||file_get_contents($file)!==$guard)throw new RuntimeException();
   foreach(['${n.canary}'=>'${sha256(canary(nonce))}','${n.phpCanary}'=>'${sha256(phpCanary(nonce))}'] as $name=>$hash){
-   $file=$dir.'/'.$name;
-   if(is_link($file)||!is_file($file)||!is_readable($file)||(fileperms($file)&0022)!==0||hash_file('sha256',$file)!==$hash)throw new RuntimeException();
+   $file=$dir.'/'.$name;$mode=fileperms($file);
+   if($mode===false||is_link($file)||!is_file($file)||!is_readable($file)||($mode&0022)!==0||hash_file('sha256',$file)!==$hash)throw new RuntimeException();
   }
  }
  $file=$root.'/${n.control}';

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import {spawnSync} from 'node:child_process';
 import {prepare,verify,request,sha256,fingerprint,GUARD_SHA,ORIGIN} from '../scripts/verify-icu26-boundary.mjs';
 
 async function fixture(run){
@@ -106,4 +107,39 @@ test('existing output is preserved and cannot be overwritten',async()=>fixture(a
 test('requests cannot target another hostname or arbitrary transport',()=>{
   for(const url of ['https://example.invalid/','http://university26.ivyro.net:8080/','file:///tmp/a','https://university26@evil.invalid/'])
     assert.throws(()=>request(url),/Only the fixed/);
+});
+
+test('actual PHP preflight accepts open_basedir at DOCUMENT_ROOT and rejects unsafe in-site paths',
+  {skip:process.platform==='win32'?'POSIX permission and open_basedir regression requires Linux PHP':false},async t=>{
+  const php=process.env.PHP_BINARY||'php';
+  const available=spawnSync(php,['-n','-v'],{encoding:'utf8',timeout:5000});
+  if(available.error?.code==='ENOENT')return t.skip('PHP CLI is unavailable');
+  assert.equal(available.status,0,available.stderr);
+  await fixture(async ready=>{
+    const root=await fs.realpath(path.join(ready.directory,'upload'));
+    const app=path.join(root,'app'),privateDir=path.join(root,'private');
+    const runner=`$_SERVER=['REQUEST_METHOD'=>'GET','HTTP_HOST'=>'university26.ivyro.net','HTTPS'=>'on','SERVER_PORT'=>443,'HTTP_X_ICU26_BOUNDARY'=>$argv[1],'DOCUMENT_ROOT'=>$argv[2]];register_shutdown_function(function(){$status=http_response_code();fwrite(STDERR,(string)($status===false?200:$status));});require $argv[3];`;
+    const execute=(documentRoot=root)=>{
+      const result=spawnSync(php,['-n','-d','open_basedir='+root,'-r',runner,'--',ready.manifest.nonce,documentRoot,path.join(root,ready.files.probe)],{cwd:root,encoding:'utf8',timeout:5000});
+      assert.equal(result.status,0,result.stderr);
+      return {status:Number(result.stderr),body:JSON.parse(result.stdout)};
+    };
+    const valid=execute();
+    assert.equal(valid.status,200,'The exact DOCUMENT_ROOT scope must not require parent metadata');
+    assert.equal(valid.body.document_root,root);
+    assert.equal(valid.body.layout_sha256,fingerprint(root));
+    assert.equal(valid.body.guard_sha256,GUARD_SHA);
+    assert.equal(execute(root+'/').status,200,'A trailing root separator is canonical-equivalent');
+    assert.equal(execute(root+'/app/..').status,503,'A noncanonical raw DOCUMENT_ROOT must fail');
+    const reject=()=>{const result=execute();assert.equal(result.status,503);assert.deepEqual(result.body,{ready:false});};
+    for(const [target,unsafe,safe] of [[root,0o777,0o700],[app,0o777,0o755],[privateDir,0o750,0o700],[path.join(app,'.htaccess'),0o666,0o644]]){
+      await fs.chmod(target,unsafe);
+      try{reject();}finally{await fs.chmod(target,safe);}
+    }
+    const realApp=path.join(root,'app-original');
+    await fs.rename(app,realApp);await fs.symlink(realApp,app,'dir');
+    try{reject();}finally{await fs.unlink(app);await fs.rename(realApp,app);}
+    const wrongRoot=execute(app);assert.equal(wrongRoot.status,503);assert.deepEqual(wrongRoot.body,{ready:false});
+    assert.equal(execute().status,200,'Restoring safe in-site metadata must restore readiness');
+  });
 });

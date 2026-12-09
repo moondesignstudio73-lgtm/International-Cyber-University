@@ -11,17 +11,35 @@ function icu26PathSame(string $a,string $b): bool {
     $a=rtrim(str_replace('\\','/',$a),'/');$b=rtrim(str_replace('\\','/',$b),'/');
     return DIRECTORY_SEPARATOR==='\\'?strtolower($a)===strtolower($b):$a===$b;
 }
+function icu26PathWithin(string $path,string $root): bool {
+    $path=rtrim(str_replace('\\','/',$path),'/');$root=rtrim(str_replace('\\','/',$root),'/');
+    if(DIRECTORY_SEPARATOR==='\\'){$path=strtolower($path);$root=strtolower($root);}
+    return $path===$root||str_starts_with($path,$root.'/');
+}
 function icu26GuardedPermissions(string $path,bool $ownerOnly=false): void {
     clearstatcache(true,$path);
     $mode=fileperms($path);
     if($mode===false||($mode&($ownerOnly?0077:0022))!==0)throw new RuntimeException('Unsafe guarded permissions');
 }
-function icu26CanonicalDirectory(string $path,bool $ownerOnly=false): string {
+function icu26CanonicalDirectory(string $path,bool $ownerOnly=false,?string $anchor=null): string {
     $real=realpath($path);
     if($real===false||!is_dir($real)||is_link($path)||!icu26PathSame($path,$real))throw new RuntimeException('Invalid guarded directory');
+    if($anchor!==null){
+        // The explicit guarded scope is the actual, canonical website root.
+        // Hosting-managed ancestors outside this account's website are not
+        // application storage and may be intentionally hidden by open_basedir.
+        $rawRoot=(string)($_SERVER['DOCUMENT_ROOT']??'');$root=realpath($rawRoot);
+        if($root===false||!is_dir($root)||is_link($rawRoot)||!icu26PathSame($rawRoot,$root)||
+           !icu26PathSame($anchor,$root)||!icu26PathWithin($real,$root))throw new RuntimeException('Invalid guarded permission scope');
+        $anchor=$root;
+    }
     for($p=$real;;$p=dirname($p)){
         icu26GuardedPermissions($p,$ownerOnly&&$p===$real);
-        if($p===dirname($p))break;
+        if($anchor!==null&&icu26PathSame($p,$anchor))break;
+        if($p===dirname($p)){
+            if($anchor!==null)throw new RuntimeException('Guarded permission scope was not reached');
+            break;
+        }
     }
     if(!is_readable($real))throw new RuntimeException('Guarded directory unavailable');
     return $real;
@@ -29,9 +47,10 @@ function icu26CanonicalDirectory(string $path,bool $ownerOnly=false): string {
 function icu26GuardedCandidate(): array {
     clearstatcache(true);
     $raw=(string)($_SERVER['DOCUMENT_ROOT']??'');
-    $root=icu26CanonicalDirectory($raw);
-    $app=icu26CanonicalDirectory($root.DIRECTORY_SEPARATOR.'app');
-    $private=icu26CanonicalDirectory($root.DIRECTORY_SEPARATOR.'private',true);
+    $anchor=realpath($raw);if($anchor===false)throw new RuntimeException('Document root unavailable');
+    $root=icu26CanonicalDirectory($raw,false,$anchor);
+    $app=icu26CanonicalDirectory($root.DIRECTORY_SEPARATOR.'app',false,$root);
+    $private=icu26CanonicalDirectory($root.DIRECTORY_SEPARATOR.'private',true,$root);
     if(!is_writable($private))throw new RuntimeException('Private storage unavailable');
     $hash=hash('sha256',ICU26_GUARD_BYTES);
     foreach([$app,$private] as $directory){
@@ -72,15 +91,20 @@ function icu26GuardedApp(string $path): bool {
 }
 function icu26GuardedPrivate(string $path,string $purpose,bool $fresh=false): bool {
     try{
-        $base=icu26GuardedLayout($fresh)['private'];
+        $layout=icu26GuardedLayout($fresh);$base=$layout['private'];
         $suffixes=['config'=>['/config.private.php'],'media'=>['/media'],'cache'=>['/cache'],'install-state'=>['/install.private'],
             'installer'=>['','/media','/install.private','/install.private/sessions']];
         if(!isset($suffixes[$purpose]))return false;
         foreach($suffixes[$purpose] as $suffix){
             $expected=$base.$suffix;
             if(!icu26PathSame($path,$expected)||is_link($path))continue;
-            if($purpose==='config')return icu26PathSame(dirname($path),$base)&&(!file_exists($path)||(is_file($path)&&icu26PathSame((string)realpath($path),$expected)&&(fileperms($path)&0077)===0));
-            $real=icu26CanonicalDirectory($expected,true);
+            if($purpose==='config'){
+                if(!icu26PathSame(dirname($path),$base))return false;
+                if(!file_exists($path))return true;
+                if(!is_file($path)||!icu26PathSame((string)realpath($path),$expected))return false;
+                icu26GuardedPermissions($path,true);return true;
+            }
+            $real=icu26CanonicalDirectory($expected,true,$layout['document_root']);
             return is_writable($real);
         }
     }catch(Throwable $error){return false;}

@@ -289,26 +289,73 @@ try {
             rename($guardPrivate,$guardPrivate.'-saved');symlink($guardPrivate.'-saved',$guardPrivate);clearstatcache();rejected(fn()=>icu26GuardedLayout(true));unlink($guardPrivate);rename($guardPrivate.'-saved',$guardPrivate);clearstatcache();
         });
         test('Old marker permits established guarded runtime but blocks installation',function()use($marker,$actualProof){file_put_contents($marker,json_encode(array_replace($actualProof,['verified_at'=>time()-3601]),JSON_THROW_ON_ERROR));clearstatcache();rejected(fn()=>icu26GuardedLayout(true));icu26GuardedLayout(false);file_put_contents($marker,json_encode($actualProof,JSON_THROW_ON_ERROR));clearstatcache();});
-        foreach(['bootstrap.php','guarded-layout.php'] as $name)copy(dirname(__DIR__).'/ivy/app/'.$name,$guardApp.'/'.$name);
+        foreach(['bootstrap.php','guarded-layout.php','installer.php'] as $name)copy(dirname(__DIR__).'/ivy/app/'.$name,$guardApp.'/'.$name);
         copy(dirname(__DIR__).'/ivy/public/runtime-loader.php',$docroot.'/runtime-loader.php');
         $runtimeConfig=array_replace($built,['media_dir'=>$guardPrivate.'/media']);
         installerWritePrivate($guardPrivate.'/config.private.php',"<?php\nreturn ".var_export($runtimeConfig,true).";\n");
-        $worker=$fixture.'/guarded-runtime-worker.php';
+        $worker=$docroot.'/guarded-runtime-worker.php';
         file_put_contents($worker,<<<'PHP'
 <?php
 declare(strict_types=1);
 $root=$argv[1];$_SERVER['DOCUMENT_ROOT']=$root;$_SERVER['HTTP_HOST']='university26.ivyro.net';
+$_SERVER['HTTPS']='on';$_SERVER['SERVER_PORT']='443';$_SERVER['HTTP_ORIGIN']='https://university26.ivyro.net';
 putenv('ICU26_CONFIG_PATH');putenv('ICU26_INSTALL_DIR');
-if(($argv[2]??'')==='different-config')putenv('ICU26_CONFIG_PATH='.$root.'/private/other.php');
-try{require $root.'/runtime-loader.php';enforcePublicLayout();$value=config();if($value['origin']!=='https://university26.ivyro.net')exit(4);echo "ready\n";}catch(Throwable $error){exit(2);}
+$mode=$argv[2]??'';
+if($mode==='different-config')putenv('ICU26_CONFIG_PATH='.$root.'/private/other.php');
+try{
+    require $root.'/runtime-loader.php';enforcePublicLayout();
+    if($mode==='unknown-stat'){icu26GuardedPermissions($root.'/private/does-not-exist');echo "ready\n";exit;}
+    if(in_array($mode,['installer-ready','installer-commit'],true)){
+        require $root.'/app/installer.php';installerTransport(true);$context=installerContext();
+        installerDirectory($context['directory'].'/sessions',$root,true);
+        if($mode==='installer-commit'){
+            $lock=installerLock($context['directory']);
+            try{installerCommit($context,installerBuildConfig($context['grant'],'Synthetic-db-fixture','Synthetic-owner-password-123!'));}
+            finally{flock($lock,LOCK_UN);fclose($lock);}
+        }
+        echo "ready\n";exit;
+    }
+    $value=config();if($value['origin']!=='https://university26.ivyro.net')exit(4);echo "ready\n";
+}catch(Throwable $error){exit(2);}
 PHP
         );
-        $runtimeRead=function(string $mode='')use($worker,$docroot):bool {
-            $process=proc_open([PHP_BINARY,'-n',$worker,$docroot,$mode],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes);verify(is_resource($process),'Cannot start guarded runtime fixture');fclose($pipes[0]);$out=stream_get_contents($pipes[1]);stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);return proc_close($process)===0&&$out==="ready\n";
+        $runtimeRead=function(string $mode='',bool $limited=false)use($worker,$docroot):bool {
+            $command=[PHP_BINARY,'-n'];if($limited){$command[]='-d';$command[]='open_basedir='.$docroot;}$command[]=$worker;$command[]=$docroot;$command[]=$mode;
+            $process=proc_open($command,[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes);verify(is_resource($process),'Cannot start guarded runtime fixture');fclose($pipes[0]);$out=stream_get_contents($pipes[1]);stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);return proc_close($process)===0&&$out==="ready\n";
         };
         test('Real runtime loader and config reader accept the verified protected layout',fn()=>verify($runtimeRead(),'Guarded runtime did not activate'));
+        test('Actual open_basedir at DOCUMENT_ROOT permits verified guarded runtime',fn()=>verify($runtimeRead('',true),'Guarded runtime crossed its PHP filesystem boundary'));
+        test('Guarded checks stop at DOCUMENT_ROOT while outside-root checks keep their full ancestor scope',function()use($fixture,$runtimeRead,$media,$docroot){
+            chmod($fixture,0777);clearstatcache();
+            try{
+                verify($runtimeRead(),'Guarded runtime inspected a parent outside the approved document-root scope');
+                verify($runtimeRead('',true),'Guarded runtime failed with an inaccessible host-owned parent');
+                rejected(fn()=>installerDirectory($media,$docroot,true));
+                rejected(fn()=>icu26CanonicalDirectory($media,true));
+            }finally{chmod($fixture,0700);clearstatcache();}
+        });
+        test('Writable DOCUMENT_ROOT remains rejected under actual open_basedir',function()use($docroot,$runtimeRead){chmod($docroot,0775);clearstatcache();try{verify(!$runtimeRead('',true),'Writable document-root anchor was accepted');}finally{chmod($docroot,0700);clearstatcache();}});
+        test('Missing stat within the approved root remains a rejection',fn()=>verify(!$runtimeRead('unknown-stat',true),'Unknown permissions were treated as safe'));
+        test('An arbitrary subdirectory cannot replace the DOCUMENT_ROOT anchor',fn()=>rejected(fn()=>icu26CanonicalDirectory($guardPrivate.'/media',true,$guardPrivate)));
+        test('A path outside DOCUMENT_ROOT cannot borrow its scoped anchor',fn()=>rejected(fn()=>icu26CanonicalDirectory($media,true,$docroot)));
         test('Real config reader rejects arbitrary public configuration',function()use($runtimeRead,$guardPrivate){copy($guardPrivate.'/config.private.php',$guardPrivate.'/other.php');chmod($guardPrivate.'/other.php',0600);verify(!$runtimeRead('different-config'),'Arbitrary guarded config accepted');unlink($guardPrivate.'/other.php');});
         test('Guarded config cannot bind a different site origin',function()use($runtimeRead,$guardPrivate,$runtimeConfig){$path=$guardPrivate.'/config.private.php';file_put_contents($path,"<?php\nreturn ".var_export(array_replace($runtimeConfig,['origin'=>'https://another-account.ivyro.net']),true).";\n");verify(!$runtimeRead(),'Wrong guarded origin accepted');file_put_contents($path,"<?php\nreturn ".var_export($runtimeConfig,true).";\n");});
+        unlink($guardPrivate.'/config.private.php');
+        $guardState=$guardPrivate.'/install.private';
+        $guardGrant=array_replace($grant,['document_root'=>$docroot,'config_path'=>$guardPrivate.'/config.private.php','media_dir'=>$guardPrivate.'/media','issued_at'=>time()-1,'expires_at'=>time()+300]);
+        installerWritePrivate($guardState.'/grant.json',json_encode($guardGrant,JSON_THROW_ON_ERROR));installerWritePrivate($guardState.'/install.lock','');installerWritePrivate($guardState.'/attempts',"0\n");
+        test('Actual open_basedir permits validated guarded installer context',fn()=>verify($runtimeRead('installer-ready',true),'Guarded installer cannot validate inside its approved root'));
+        test('Unsafe app, intermediate storage and session leaf remain rejected under open_basedir',function()use($guardApp,$guardPrivate,$guardState,$runtimeRead){
+            foreach([$guardApp,$guardPrivate,$guardState,$guardState.'/sessions'] as $directory){$original=fileperms($directory)&0777;chmod($directory,0775);clearstatcache();try{verify(!$runtimeRead('installer-ready',true),'Unsafe in-root ancestor or leaf was accepted');}finally{chmod($directory,$original);clearstatcache();}}
+        });
+        test('In-root media symlink remains rejected under actual open_basedir',function()use($guardPrivate,$runtimeRead){$path=$guardPrivate.'/media';rename($path,$path.'-real');symlink($path.'-real',$path);clearstatcache();try{verify(!$runtimeRead('installer-ready',true),'Media symlink bypassed guarded containment');}finally{unlink($path);rename($path.'-real',$path);clearstatcache();}});
+        test('Actual open_basedir permits one guarded configuration commit and rejects replay',function()use($runtimeRead,$guardPrivate,$guardState){
+            verify($runtimeRead('installer-commit',true),'Guarded synthetic commit failed');
+            verify(is_file($guardPrivate.'/config.private.php')&&is_file($guardState.'/install.used')&&is_file($guardState.'/installed.json'),'Guarded commit incomplete');
+            verify((fileperms($guardPrivate.'/config.private.php')&0777)===0600,'Guarded configuration permissions widened');
+            verify(!$runtimeRead('installer-ready',true),'Consumed guarded installation reopened');
+            verify($runtimeRead('',true),'Guarded committed configuration is unreadable under PHP scope');
+        });
         test('Missing proof never falls back to arbitrary public storage',function()use($marker,$guardPrivate,$docroot){unlink($marker);clearstatcache();verify(!icu26GuardedPrivate($guardPrivate.'/media','media'),'Missing proof permitted runtime storage');rejected(fn()=>installerDirectory($guardPrivate.'/media',$docroot,true));});
         test('Real runtime loader stops after its external proof is removed',fn()=>verify(!$runtimeRead(),'Runtime kept accepting a removed proof'));
     }

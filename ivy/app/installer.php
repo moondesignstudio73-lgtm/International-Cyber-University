@@ -19,16 +19,25 @@ function installerInside(string $path,string $root): bool {
 }
 function installerDirectory(string $path,string $docroot,bool $secret=false): string {
     $real=realpath($path);
-    if($real===false||!is_dir($real)||is_link($path)||!installerSamePath($path,$real)||
-       ((insidePublic($real)||installerInside($real,$docroot))&&!icu26GuardedPrivate($real,'installer',true)))throw new RuntimeException('Invalid private directory');
-    // A canonical path excludes symlink components; writable shared parents are
-    // rejected so another account cannot replace the configured directory.
-    for($parent=$real;;$parent=dirname($parent)){
-        $mode=fileperms($parent);
-        if($mode===false||($mode&0022)!==0)throw new RuntimeException('Unsafe directory permissions');
-        if($parent===dirname($parent))break;
+    if($real===false||!is_dir($real)||is_link($path)||!installerSamePath($path,$real))throw new RuntimeException('Invalid private directory');
+    $guarded=insidePublic($real)||installerInside($real,$docroot);
+    if($guarded){
+        if(!icu26GuardedPrivate($real,'installer',true))throw new RuntimeException('Invalid private directory');
+        $anchor=icu26GuardedLayout(true)['document_root'];
+        if(!installerSamePath($docroot,$anchor))throw new RuntimeException('Unexpected guarded document root');
+        // The verified site root is included in the permission check. There is
+        // no exemption for an unreadable or unsafe directory inside that tree.
+        icu26CanonicalDirectory($real,$secret,$anchor);
+    }else{
+        // Preserve the separate outside-webroot preparation behavior unchanged.
+        for($parent=$real;;$parent=dirname($parent)){
+            $mode=fileperms($parent);
+            if($mode===false||($mode&0022)!==0)throw new RuntimeException('Unsafe directory permissions');
+            if($parent===dirname($parent))break;
+        }
     }
-    if($secret&&(fileperms($real)&0077)!==0)throw new RuntimeException('Private directory requires owner-only permissions');
+    $mode=fileperms($real);
+    if($secret&&($mode===false||($mode&0077)!==0))throw new RuntimeException('Private directory requires owner-only permissions');
     if(!is_readable($real)||!is_writable($real))throw new RuntimeException('Private directory unavailable');
     return $real;
 }
@@ -49,7 +58,8 @@ function installerStateDirectory(): string {
     return dirname(__DIR__).'/install.private';
 }
 function installerReadJson(string $path): array {
-    if(is_link($path)||!is_file($path)||!is_readable($path)||filesize($path)>8192||(fileperms($path)&0077)!==0)
+    $mode=fileperms($path);
+    if(is_link($path)||!is_file($path)||!is_readable($path)||filesize($path)>8192||$mode===false||($mode&0077)!==0)
         throw new RuntimeException('Private installation file unavailable');
     $bytes=file_get_contents($path);
     if($bytes===false)throw new RuntimeException('Private installation file unavailable');
@@ -124,7 +134,8 @@ function installerWritePrivate(string $path,string $bytes): void {
 }
 function installerLock(string $directory) {
     $path=$directory.'/install.lock';
-    if(is_link($path)||!is_file($path)||(fileperms($path)&0077)!==0)throw new RuntimeException('Installation lock unavailable');
+    $mode=fileperms($path);
+    if(is_link($path)||!is_file($path)||$mode===false||($mode&0077)!==0)throw new RuntimeException('Installation lock unavailable');
     $lock=fopen($path,'r+b');
     if(!$lock||!flock($lock,LOCK_EX)){if(is_resource($lock))fclose($lock);throw new RuntimeException('Installation lock unavailable');}
     return $lock;
@@ -132,7 +143,8 @@ function installerLock(string $directory) {
 function installerAttempt(string $directory): void {
     // Total attempts per short-lived grant; persist while holding install.lock.
     $path=$directory.'/attempts';
-    if(is_link($path)||!is_file($path)||(fileperms($path)&0077)!==0)throw new RuntimeException('Installation counter unavailable');
+    $mode=fileperms($path);
+    if(is_link($path)||!is_file($path)||$mode===false||($mode&0077)!==0)throw new RuntimeException('Installation counter unavailable');
     $file=fopen($path,'r+b');if(!$file)throw new RuntimeException('Installation counter unavailable');
     try{
         $raw=stream_get_contents($file,16);if(!is_string($raw)||!preg_match('/\A[0-9]{1,3}\n?\z/D',$raw))throw new RuntimeException('Invalid installation counter');
