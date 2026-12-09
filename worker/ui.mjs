@@ -1,4 +1,5 @@
 import {siteChromeHead,siteChromeMarkup} from './site-chrome.mjs';
+import {posterFlipHead,posterFlipMarkup} from './poster-flip.mjs';
 const communityTitle = '국제 사이버 대학교 사회복지학과 26학번 커뮤니티 공간';
 const contactLink = `<a class="contact-kakao" href="https://open.kakao.com/o/sXpm6Hti" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 오픈 1:1 문의 (새 탭)">카카오톡 1:1 문의 <span aria-hidden="true">↗</span></a>`;
 const schoolHomeLink = `<a class="school-home" href="https://www.gjcu.ac.kr/index" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 홈페이지 (새 탭)"><span class="school-logo"><img src="/gjcu-logo.png?v=20261210b" alt="" width="1262" height="308" loading="lazy" decoding="async"></span><span>학교 홈페이지</span></a>`;
@@ -13,7 +14,7 @@ ${admin?'<meta name="referrer" content="same-origin">\n':''}<meta name="robots" 
 <meta name="theme-color" content="#141414">
 <title>${admin?'운영 도구 | ':''}${communityTitle}</title>
 <link rel="stylesheet" href="/style.css?v=20261210b"><script src="/app.js" defer></script>
-${admin?'':siteChromeHead}
+${admin?'':siteChromeHead + posterFlipHead}
 </head><body ${admin?'':'data-site-chrome="yes"'} data-admin="${admin?'yes':'no'}" data-csrf="${token}">
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="head"><div class="wrap head-inner">
@@ -29,7 +30,7 @@ ${admin ? `<section class="admin panel" aria-labelledby="admin-title"><div class
 <p>함께 배우고, 함께 잇는 26학번. 수업 팁과 학과 소식을 나누고 우리가 함께한 순간을 기록해요.</p>
 <div class="hero-actions"><a class="button primary" href="/apply">임원 신청하기</a><a class="button secondary" href="#discussion" data-board-link="discussion">게시판 둘러보기</a></div>
 </div>
-<figure class="poster"><a href="/poster.webp" target="_blank" rel="noopener" aria-label="2027 사회복지학과 26학번 커뮤니티 임원 모집 포스터 새 탭에서 크게 보기"><img src="/poster.webp" alt="2027 사회복지학과 26학번 커뮤니티 임원 모집. 혼자 하던 공부, 함께 웃으며 채워가요." width="900" height="1200" fetchpriority="high" decoding="async"><span>포스터 크게 보기</span></a></figure>
+${posterFlipMarkup}
 </section>
 <div class="connector" aria-hidden="true"><span>ICU SOCIAL WELFARE</span><i></i><span>CLASS OF 26</span></div>
 <div class="quick"><a href="#notice" data-board-link="notice"><span class="num">01</span><span><b>공지사항</b><small>중요한 일정과 학과 소식</small></span></a><a href="#discussion" data-board-link="discussion"><span class="num">02</span><span><b>정보 공유</b><small>공부 팁과 자유로운 이야기</small></span></a><a href="#photo" data-board-link="photo"><span class="num">03</span><span><b>활동사진</b><small>함께한 날의 한 장면</small></span></a></div>

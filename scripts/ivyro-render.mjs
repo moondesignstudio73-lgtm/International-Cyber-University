@@ -1,4 +1,5 @@
 import {effectsStyles,effectsScript,siteChromePhp} from '../worker/site-chrome.mjs';
+import {posterFlipStyles,posterFlipScript} from '../worker/poster-flip.mjs';
 // Build code only into the release script's isolated workspace.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
@@ -16,6 +17,7 @@ const files={
   'public/index.html':renderPage(), 'public/apply/index.html':renderApplicationPage(),
   'app/site-chrome.php':siteChromePhp,
   'public/site-effects.css':effectsStyles,'public/site-effects.js':effectsScript,
+  'public/poster-flip.css':posterFlipStyles,'public/poster-flip.js':posterFlipScript,
   'public/style.css':styles,'public/members.css':membersStyles,
   'public/app.js':clientScript.replace(header,header+", 'X-CSRF-Token':document.body.dataset.csrf||''"),
   'app/admin-template.html':admin

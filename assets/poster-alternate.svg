@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-labelledby="poster-title poster-desc">
+  <title id="poster-title">2027 사회복지학과 26학번 커뮤니티 임원 모집</title>
+  <desc id="poster-desc">함께 만드는 우리 26학번. 국제사이버대학교 사회복지학과 학우 자율 운영 커뮤니티의 임원을 모집합니다.</desc>
+  <rect width="900" height="1200" fill="#0b0b0b"/>
+  <g font-family="'Noto Sans KR','Malgun Gothic',Arial,sans-serif">
+    <text x="62" y="74" fill="#ff6b26" font-size="23" font-weight="800" letter-spacing="3">CLASS OF 26</text>
+    <text x="838" y="83" fill="#ff6b26" font-size="62" font-weight="900" text-anchor="end">2027</text>
+    <path d="M62 114H838" fill="none" stroke="#4b423c" stroke-width="2"/>
+    <text x="56" y="222" fill="#f6f4ef" font-size="88" font-weight="900" letter-spacing="-5">함께 만드는</text>
+    <text x="56" y="325" fill="#f6f4ef" font-size="88" font-weight="900" letter-spacing="-5">우리 26학번.</text>
+    <text x="62" y="381" fill="#b6b1aa" font-size="26" font-weight="600" letter-spacing="-1">국제사이버대학교 사회복지학과</text>
+    <g aria-hidden="true">
+      <circle cx="450" cy="655" r="196" fill="#151515" stroke="#ff6b26" stroke-width="2"/>
+      <path d="M116 677C195 535 353 453 556 482C708 504 783 590 783 654C783 764 627 839 430 828C278 820 178 771 116 677Z" fill="none" stroke="#66605b" stroke-width="2"/>
+      <path d="M187 493L218 519M166 531L206 545M226 466L241 502" fill="none" stroke="#ff6b26" stroke-width="12"/>
+      <circle cx="749" cy="570" r="18" fill="#ff6b26"/>
+      <circle cx="213" cy="774" r="13" fill="#f6f4ef"/>
+      <text x="450" y="759" fill="#f6f4ef" font-family="Arial,sans-serif" font-size="300" font-weight="900" letter-spacing="-20" text-anchor="middle">26</text>
+      <path d="M654 781H737M696 739V823" fill="none" stroke="#ff6b26" stroke-width="12"/>
+    </g>
+    <rect x="0" y="913" width="900" height="190" fill="#ff6b26"/>
+    <text x="62" y="963" fill="#0b0b0b" font-size="27" font-weight="800" letter-spacing="1">26학번 커뮤니티</text>
+    <text x="56" y="1061" fill="#0b0b0b" font-size="96" font-weight="900" letter-spacing="-6">임원 모집</text>
+    <path d="M740 1022H828M795 989L828 1022L795 1055" fill="none" stroke="#0b0b0b" stroke-width="8"/>
+    <text x="62" y="1161" fill="#b6b1aa" font-size="22" font-weight="600" letter-spacing="-.5">학우 자율 운영 · 함께 배우고, 서로를 잇는 공간</text>
+  </g>
+</svg>

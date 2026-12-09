@@ -7,9 +7,11 @@ on:
       - 'worker/**'
       - 'assets/gjcu-logo.png'
       - 'assets/site-cursor.svg'
+      - 'assets/poster-alternate.svg'
       - 'scripts/build-ivy.mjs'
       - 'scripts/ivyro-render.mjs'
       - 'tests/site-effects.test.mjs'
+      - 'tests/poster-flip.test.mjs'
       - 'scripts/prepare-icu26-install.php'
       - 'scripts/verify-icu26-boundary.mjs'
       - 'scripts/ivyro-release.py'
@@ -37,5 +39,5 @@ jobs:
           php -l scripts/prepare-icu26-install.php
           php tests/ivy-installer-validation.php
           php tests/ivy-officers-roster.php
-          node --test tests/icu26-boundary.test.mjs tests/site-effects.test.mjs
+          node --test tests/icu26-boundary.test.mjs tests/site-effects.test.mjs tests/poster-flip.test.mjs
           python3 scripts/ivyro-release.py verify
