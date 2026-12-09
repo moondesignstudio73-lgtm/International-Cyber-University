@@ -262,7 +262,7 @@ try {
         echo $out;
     });
     foreach([
-        'Rendered native forms preserve canonical admin actions and strict origin/CSRF'=>[PHP_BINARY,'-n',__DIR__.'/ivy-form-transport.php'],
+        'Rendered native forms preserve canonical admin actions and strict origin/CSRF'=>[PHP_BINARY,__DIR__.'/ivy-form-transport.php'],
         'Actual release rendering preserves admin-only same-origin policy'=>['node','--test',__DIR__.'/ivy-form-transport.test.mjs'],
     ] as $label=>$command){test($label,function()use($command){
         $process=proc_open($command,[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,dirname(__DIR__));

@@ -57,7 +57,7 @@ try{
         $html=transportCapture(fn()=>renderMembersPage(['view'=>$view,'csrfToken'=>'synthetic-view-csrf','member'=>['id'=>'00000000-0000-4000-8000-000000000001','name'=>'Fixture','nickname'=>'Fixture','email'=>'fixture@example.test','status'=>'active','provider'=>'local']]));transportHead($html,'member '.$view);
         if(preg_match('~<form\b[^>]*method=["\']post["\']~i',$html))transportAssert(str_contains($html,'name="csrf"')&&str_contains($html,'synthetic-view-csrf'),'Member '.$view.' native form lost CSRF');
     }
-    $process=proc_open([PHP_BINARY,'-n',__FILE__,'--oauth-view'],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes);
+    $process=proc_open([PHP_BINARY,__FILE__,'--oauth-view'],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes);
     transportAssert(is_resource($process),'Cannot render OAuth view fixture');fclose($pipes[0]);$html=stream_get_contents($pipes[1]);stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);transportAssert(proc_close($process)===0,'OAuth view rendering failed');
     transportHead($html,'OAuth native completion');transportAssert(str_contains($html,'action="/member/oauth/complete"')&&str_contains($html,'synthetic-view-csrf'),'OAuth completion transport contract changed');
     $config=$fixture.DIRECTORY_SEPARATOR.'config.private.php';
