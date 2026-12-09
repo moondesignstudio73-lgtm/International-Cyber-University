@@ -3,6 +3,33 @@ declare(strict_types=1);
 require dirname(__DIR__).'/runtime-loader.php';
 require_once ICU26_APP_DIR.'/site-chrome.php';
 
+/** Public display assignments only; no membership or private configuration writes. */
+function officerDisplayRoster(array $configured): array {
+    $roster = [
+        'representative' => ['주영찬'],
+        'deputy' => ['문미영'],
+        'secretary' => ['안세은'],
+        'auditor' => ['강정숙','선혜경'],
+        'planning' => ['한세은'],
+        'welfare' => ['안민자'],
+        'officer' => [],
+    ];
+    $seen = [];
+    foreach($roster as $people)foreach($people as $name)$seen[$name]=true;
+    // Retain unrelated, already-approved display names. A specified person is
+    // shown only at the assigned role, even if older display data listed them elsewhere.
+    foreach($configured as $role=>$people){
+        if(!array_key_exists($role,$roster)||!is_array($people))continue;
+        foreach($people as $name){
+            if(!is_string($name)||isset($seen[$name]))continue;
+            $roster[$role][]=$name;
+            $seen[$name]=true;
+        }
+    }
+    if(!isset($seen['이진숙']))$roster['officer'][]='이진숙';
+    return $roster;
+}
+
 securityHeaders();
 header('Content-Type: text/html; charset=utf-8');
 if(!in_array(method(),['GET','HEAD'],true)){
@@ -14,7 +41,7 @@ if(!in_array(method(),['GET','HEAD'],true)){
 if(method()==='HEAD')return;
 
 $roles = [
-    'representative' => '대표',
+    'representative' => '1학년 대표',
     'deputy' => '부대표',
     'secretary' => '총무',
     'auditor' => '감사',
@@ -44,6 +71,7 @@ try {
     // A missing private roster is a supported state. Never echo config data or failures.
     $names = [];
 }
+$names = officerDisplayRoster($names);
 $renderRole=static function(string $key)use($roles,$names):void {
     $nameList=$names[$key]??[];
     ?>
@@ -58,7 +86,7 @@ $renderRole=static function(string $key)use($roles,$names):void {
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#141414">
 <title>임원 소개 | 국제 사이버 대학교 사회복지학과 26학번 커뮤니티 공간</title>
-<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/officers/officers.css"><?= siteChromeHead() ?></head>
+<link rel="stylesheet" href="/style.css?v=20261210b"><link rel="stylesheet" href="/officers/officers.css"><?= siteChromeHead() ?></head>
 <body data-site-chrome="yes"><a class="skip" href="#main">본문 바로가기</a>
 <header class="head"><div class="wrap head-inner">
 <a href="/" class="brand" aria-label="국제 사이버 대학교 사회복지학과 26학번 커뮤니티 공간 홈"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><span><strong>사회복지학과 26학번</strong><small>국제 사이버 대학교 · 커뮤니티 공간</small></span></a>
@@ -72,7 +100,7 @@ $renderRole=static function(string $key)use($roles,$names):void {
 <div class="officers-emblem" aria-hidden="true"><span>26</span><small>CLASS OF 26 · COMMUNITY TEAM</small></div>
 </section>
 <section class="officer-chart" aria-labelledby="officer-chart-title">
-<div class="chart-heading"><div class="eyebrow"><span class="status-dot"></span>운영진 구성</div><h2 id="officer-chart-title">임원 구성도</h2><p>커뮤니티 운영 역할별로 정리했습니다.</p></div>
+<div class="chart-heading"><div class="eyebrow"><span class="status-dot"></span>운영진 구성</div><h2 id="officer-chart-title">1학년 임원 구성도</h2><p>사회복지학과 26학번 학우 커뮤니티의 1학년 운영진입니다.</p></div>
 <?php if(!$names): ?><p class="officer-page-note" role="status">아직 공개할 임원 명단이 등록되지 않았습니다.</p><?php endif; ?>
 <div class="officer-lead-block"><?php $renderRole('representative'); ?></div>
 <div class="officer-panels">
@@ -84,5 +112,5 @@ $renderRole=static function(string $key)use($roles,$names):void {
 <div class="officer-cta"><p>26학번 활동에 함께하고 싶다면</p><a class="button primary" href="/apply">임원 신청하기</a></div>
 </main>
 <?= siteChromeMarkup() ?>
-<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>국제 사이버 대학교 사회복지학과 26학번 커뮤니티 공간</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links"><a class="school-home" href="https://www.gjcu.ac.kr/index" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 홈페이지 (새 탭)"><span class="school-logo"><img src="/gjcu-logo.png" alt="" width="135" height="27" loading="lazy" decoding="async"></span><span>학교 홈페이지</span></a><a class="operator-link" href="/">홈으로</a></div></div></footer>
+<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>국제 사이버 대학교 사회복지학과 26학번 커뮤니티 공간</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links"><a class="school-home" href="https://www.gjcu.ac.kr/index" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 홈페이지 (새 탭)"><span class="school-logo"><img src="/gjcu-logo.png?v=20261210b" alt="" width="1262" height="308" loading="lazy" decoding="async"></span><span>학교 홈페이지</span></a><a class="operator-link" href="/">홈으로</a></div></div></footer>
 </body></html>

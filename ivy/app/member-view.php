@@ -41,7 +41,7 @@ function renderMembersPage(array $props): void {
     }
     ?><!doctype html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#141414">
-<title><?= $escape($title) ?> | 사회복지학과 26학번</title><link href="/style.css" rel="stylesheet"><link href="/members.css" rel="stylesheet"><?= $view!=='manage'?siteChromeHead():'' ?></head>
+<title><?= $escape($title) ?> | 사회복지학과 26학번</title><link href="/style.css?v=20261210b" rel="stylesheet"><link href="/members.css" rel="stylesheet"><?= $view!=='manage'?siteChromeHead():'' ?></head>
 <body<?= $view!=='manage'?' data-site-chrome="yes"':'' ?>><a class="skip" href="#main">본문 바로가기</a><header class="head"><div class="wrap head-inner"><a href="/" class="brand" aria-label="사회복지학과 26학번 홈"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><span><strong>사회복지학과 26학번</strong><small>국제사이버대학교 · 학우 커뮤니티</small></span></a>
 <nav aria-label="주 메뉴"><a href="/#notice">공지</a><a href="/#discussion">게시판</a><a href="/#photo">활동사진</a><?php if($view==='manage'): ?><a href="/admin">운영자 홈</a><?php elseif($view==='profile'||$view==='logout'): ?><a href="/member/profile">내 프로필</a><?php else: ?><a href="/member/login">로그인</a><?php endif; ?></nav></div></header>
 <main id="main" class="wrap member-main"><div class="member-layout<?= $view==='manage'?' is-admin':'' ?>">
@@ -102,7 +102,7 @@ function renderMembersPage(array $props): void {
 <?php if($view==='login'): ?><p class="member-switch">처음 오셨나요? <a href="/member/signup">회원가입</a></p><?php elseif($view==='signup'): ?><p class="member-switch">이미 계정이 있나요? <a href="/member/login">로그인</a></p><?php endif; ?>
 </section></div></main>
 <?php if($view!=='manage')echo siteChromeMarkup(); ?>
-<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>사회복지학과 26학번</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links"><a class="school-home" href="https://www.gjcu.ac.kr/index" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 홈페이지 (새 탭)"><span class="school-logo"><img src="/gjcu-logo.png" alt="" width="135" height="27" loading="lazy" decoding="async"></span><span>학교 홈페이지</span></a><a href="/" class="operator-link">커뮤니티 홈으로</a></div></div></footer>
+<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>사회복지학과 26학번</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links"><a class="school-home" href="https://www.gjcu.ac.kr/index" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 홈페이지 (새 탭)"><span class="school-logo"><img src="/gjcu-logo.png?v=20261210b" alt="" width="1262" height="308" loading="lazy" decoding="async"></span><span>학교 홈페이지</span></a><a href="/" class="operator-link">커뮤니티 홈으로</a></div></div></footer>
 </body></html>
 <?php
 }

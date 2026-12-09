@@ -5,6 +5,8 @@ on:
     paths:
       - 'ivy/**'
       - 'worker/**'
+      - 'assets/gjcu-logo.png'
+      - 'assets/site-cursor.svg'
       - 'scripts/build-ivy.mjs'
       - 'scripts/ivyro-render.mjs'
       - 'tests/site-effects.test.mjs'
@@ -12,6 +14,7 @@ on:
       - 'scripts/verify-icu26-boundary.mjs'
       - 'scripts/ivyro-release.py'
       - 'tests/ivy-installer-validation.php'
+      - 'tests/ivy-officers-roster.php'
       - 'tests/icu26-boundary.test.mjs'
       - '.github/workflows/first-install-verify.yml'
   workflow_dispatch:
@@ -33,5 +36,6 @@ jobs:
           php -l ivy/public/setup/index.php
           php -l scripts/prepare-icu26-install.php
           php tests/ivy-installer-validation.php
+          php tests/ivy-officers-roster.php
           node --test tests/icu26-boundary.test.mjs tests/site-effects.test.mjs
           python3 scripts/ivyro-release.py verify

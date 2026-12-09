@@ -14,7 +14,7 @@ function oauthRedirect(string $path): void {
 }
 function oauthView(string $top, string $details, string $extra='', int $status=200, bool $withSiteChrome=false): void {
     http_response_code($status);
-    echo '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.e($top).' | 26학번 커뮤니티</title><link rel="stylesheet" href="/style.css">'.($withSiteChrome?siteChromeHead():'').'</head><body'.($withSiteChrome?' data-site-chrome="yes"':'').'><main class="wrap"><section class="section panel"><h1>'.e($top).'</h1><p>'.e($details).'</p>'.$extra.'<p><a href="/member/login">로그인 화면으로</a> · <a href="/">커뮤니티 홈</a></p></section></main>'.($withSiteChrome?siteChromeMarkup():'').'</body></html>';
+    echo '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.e($top).' | 26학번 커뮤니티</title><link rel="stylesheet" href="/style.css?v=20261210b">'.($withSiteChrome?siteChromeHead():'').'</head><body'.($withSiteChrome?' data-site-chrome="yes"':'').'><main class="wrap"><section class="section panel"><h1>'.e($top).'</h1><p>'.e($details).'</p>'.$extra.'<p><a href="/member/login">로그인 화면으로</a> · <a href="/">커뮤니티 홈</a></p></section></main>'.($withSiteChrome?siteChromeMarkup():'').'</body></html>';
     exit;
 }
 function oauthProblem(string $message='간편로그인을 완료하지 못했습니다. 로그인 화면에서 다시 시도해 주세요.'): void {

@@ -10,59 +10,69 @@
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
     const small = window.matchMedia('(max-width: 760px), (pointer: coarse)');
-    const marquee = chrome.querySelector('.community-marquee');
-    const toggle = chrome.querySelector('[data-marquee-toggle]');
-    const label = chrome.querySelector('[data-marquee-toggle-label]');
     const fab = chrome.querySelector('[data-kakao-fab]');
-    let paused = false;
+    const marquee = chrome.querySelector('.community-marquee');
+    const pending = new Set();
+    let observer = null;
+    let marqueeVisible = true;
+    const useNativeCursor = () => body.classList.remove('site-native-cursor');
+    const showSection = (section, immediate = false) => {
+      if (!pending.has(section)) return;
+      pending.delete(section);
+      section.classList.remove('site-enter-pending');
+      if (!immediate) section.classList.add('site-enter-done');
+      if (observer) observer.unobserve(section);
+    };
+    const syncMarquee = () => {
+      if (marquee) marquee.classList.toggle('is-offscreen', !marqueeVisible || document.hidden);
+    };
     const syncMotion = () => {
-      const stopped = paused || motion.matches;
-      if (marquee) marquee.classList.toggle('is-paused', stopped);
-      if (toggle) {
-        toggle.hidden = false;
-        toggle.disabled = motion.matches;
-        toggle.setAttribute('aria-pressed', String(stopped));
-        toggle.setAttribute('aria-label', motion.matches ? '기기 설정에 따라 자막이 정지되어 있습니다' : (paused ? '흐르는 자막 다시 재생' : '흐르는 자막 일시정지'));
-      }
-      if (label) label.textContent = motion.matches ? '동작 줄임 설정' : (paused ? '자막 재생하기' : '자막 멈추기');
       document.documentElement.classList.toggle('site-chrome-smooth', !motion.matches);
+      if (motion.matches) {
+        useNativeCursor();
+        for (const section of pending) showSection(section, true);
+      }
     };
-    if (toggle) toggle.addEventListener('click', () => { if (!motion.matches) { paused = !paused; syncMotion(); } });
 
-    // Coordinates come from the viewport. Native cursors and all pointer event
-    // targets stay unchanged; the two visual elements can never intercept input.
-    let ring = null, dot = null, pointerFrame = 0, x = 0, y = 0;
-    let pointerVisible = false;
-    const hidePointer = () => {
-      pointerVisible = false;
-      if (pointerFrame) { cancelAnimationFrame(pointerFrame); pointerFrame = 0; }
-      if (ring) ring.classList.remove('is-visible');
-      if (dot) dot.classList.remove('is-visible');
+    // The operating system draws the cursor. No DOM pointer, coordinates,
+    // pointermove handler, animation frame or scroll tracking is involved.
+    const selectCursor = event => {
+      body.classList.toggle('site-native-cursor', event.pointerType === 'mouse' && fine.matches && !motion.matches);
     };
-    const ensurePointer = () => {
-      if (ring || !fine.matches || motion.matches) return;
-      ring = document.createElement('span'); dot = document.createElement('span');
-      ring.className = 'site-pointer-ring'; dot.className = 'site-pointer-dot';
-      ring.setAttribute('aria-hidden', 'true'); dot.setAttribute('aria-hidden', 'true');
-      body.append(ring, dot);
-    };
-    const drawPointer = () => {
-      pointerFrame = 0;
-      if (!pointerVisible || !ring || !dot) return;
-      const transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%)';
-      ring.style.transform = transform; dot.style.transform = transform;
-      ring.classList.add('is-visible'); dot.classList.add('is-visible');
-    };
-    window.addEventListener('pointermove', event => {
-      if (!fine.matches || motion.matches || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) { hidePointer(); return; }
-      ensurePointer(); x = event.clientX; y = event.clientY; pointerVisible = true;
-      if (!pointerFrame) pointerFrame = requestAnimationFrame(drawPointer);
-    }, {passive: true});
-    window.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') hidePointer(); }, {passive: true});
-    window.addEventListener('pointerout', event => { if (!event.relatedTarget) hidePointer(); }, {passive: true});
-    window.addEventListener('blur', hidePointer);
-    document.addEventListener('keydown', hidePointer);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) hidePointer(); });
+    window.addEventListener('pointerover', selectCursor, {passive: true});
+    window.addEventListener('pointerdown', selectCursor, {passive: true});
+    window.addEventListener('pointerout', event => { if (!event.relatedTarget) useNativeCursor(); }, {passive: true});
+    window.addEventListener('blur', useNativeCursor);
+    document.addEventListener('keydown', useNativeCursor);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) useNativeCursor(); syncMarquee(); });
+
+    // One observer handles offscreen animation and each section's first entry.
+    // Initial viewport content, focused content and unsupported browsers stay
+    // visible. Nested cards are not staggered or repeatedly re-animated.
+    if (typeof IntersectionObserver === 'function') {
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.target === marquee) { marqueeVisible = entry.isIntersecting; syncMarquee(); }
+          else if (entry.isIntersecting) showSection(entry.target);
+        }
+      }, {threshold: 0});
+      if (marquee) {
+        const rect = marquee.getBoundingClientRect();
+        marqueeVisible = rect.bottom > 0 && rect.top < window.innerHeight;
+        syncMarquee(); observer.observe(marquee);
+      }
+      if (!motion.matches) {
+        for (const section of body.querySelectorAll('main section')) {
+          if (section.parentElement && section.parentElement.closest('section')) continue;
+          const rect = section.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0 || (rect.bottom > 0 && rect.top < window.innerHeight) || section.contains(document.activeElement)) continue;
+          pending.add(section); section.classList.add('site-enter-pending'); observer.observe(section);
+        }
+      }
+    }
+    document.addEventListener('focusin', event => {
+      for (const section of pending) if (section.contains(event.target)) showSection(section, true);
+    });
 
     // Only geometry and visibility are inspected. Values, form events, network
     // requests and application storage are deliberately outside this module.
@@ -97,8 +107,8 @@
       window.visualViewport.addEventListener('scroll', scheduleOcclusion, {passive: true});
     }
     const watch = (query, listener) => { if (query.addEventListener) query.addEventListener('change', listener); else if (query.addListener) query.addListener(listener); };
-    watch(motion, () => { syncMotion(); hidePointer(); });
-    watch(fine, hidePointer);
+    watch(motion, syncMotion);
+    watch(fine, useNativeCursor);
     watch(small, scheduleOcclusion);
     window.addEventListener('pageshow', scheduleOcclusion);
     syncMotion(); scheduleOcclusion();

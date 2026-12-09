@@ -122,7 +122,7 @@ function schoolNoticeHtml(array $notices,?string $message=null): string {
         $body.='<li class="feed-row"><article><time datetime="'.e($item['publishedDate']).'">'.e(str_replace('-','.',$item['publishedDate'])).'</time>'.
             '<h2>'.e($item['title']).'</h2><p>'.e($item['summary']).'</p><a class="button secondary" href="'.e($item['sourceURL']).'" target="_blank" rel="noopener noreferrer">학교 원문 보기 ↗</a></article></li>';
     }
-    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>학교 공식 공지 링크 | 26학번 커뮤니티</title><link rel="stylesheet" href="/style.css">'.siteChromeHead().'</head><body data-site-chrome="yes">'.
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>학교 공식 공지 링크 | 26학번 커뮤니티</title><link rel="stylesheet" href="/style.css?v=20261210b">'.siteChromeHead().'</head><body data-site-chrome="yes">'.
         '<main class="wrap" id="main"><header class="section"><a href="/">← 커뮤니티 홈</a><h1>학교 공식 공지 링크</h1><p>국제사이버대학교 공지의 제목과 짧은 요약을 제공합니다. 정확한 일정·자격과 첨부파일은 학교 홈페이지의 원문을 확인해 주세요.</p>'.
         '<p><a class="button secondary" href="'.e(SCHOOL_LIST).'" target="_blank" rel="noopener noreferrer">학교 공지 목록 ↗</a></p></header>'.
         ($message!==null?'<p class="empty" role="status">'.e($message).'</p>':'<ul class="board" aria-label="학교 공지 링크">'.$body.'</ul>').'</main>'.siteChromeMarkup().'</body></html>';

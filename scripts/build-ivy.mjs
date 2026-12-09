@@ -23,3 +23,5 @@ await writeFile(file('app/admin-template.html'),admin);
 await copyFile(new URL('../assets/poster.webp',import.meta.url),file('public/poster.webp'));
 
 await copyFile(new URL('../assets/gjcu-logo.png',import.meta.url),file('public/gjcu-logo.png'));
+
+await copyFile(new URL('../assets/site-cursor.svg',import.meta.url),file('public/site-cursor.svg'));

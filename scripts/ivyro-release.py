@@ -30,7 +30,8 @@ CODE = (
     "app/social-oauth.php", "app/school-notices.php",
 )
 LOGO = "public/gjcu-logo.png"
-BUNDLE = CODE + GENERATED + (LOGO,)
+CURSOR = "public/site-cursor.svg"
+BUNDLE = CODE + GENERATED + (LOGO, CURSOR)
 SAFE_PATH = re.compile(r"/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+")
 HOST = re.compile(r"(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+")
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -61,13 +62,15 @@ def read_source(relative):
     source = ROOT / "ivy" / relative
     if relative == LOGO:
         source = ROOT / "assets" / "gjcu-logo.png"
+    if relative == CURSOR:
+        source = ROOT / "assets" / "site-cursor.svg"
     guard(not source.is_symlink() and source.is_file() and source.resolve().is_relative_to(ROOT), f"Missing or unsafe code path: {relative}")
     return source.read_bytes()
 
 
 def build(out):
     subprocess.run(["node", str(ROOT / "scripts" / "ivyro-render.mjs"), str(out)], cwd=ROOT, check=True, timeout=45, env=child_env())
-    for relative in CODE + (LOGO,):
+    for relative in CODE + (LOGO, CURSOR):
         tmp = out / relative
         tmp.parent.mkdir(parents=True, exist_ok=True)
         tmp.write_bytes(read_source(relative))
@@ -82,6 +85,8 @@ def build(out):
             subprocess.run(["php", "-l", str(p)], stdout=subprocess.DEVNULL, check=True, timeout=7, env=child_env())
         if relative == LOGO:
             guard(data.startswith(b"\x89PNG\r\n\x1a\n"), "Official logo must be the stock PNG")
+        if relative == CURSOR:
+            guard(data.startswith(b'<svg ') and b'<script' not in data and b'href=' not in data and len(data) < 2048, "Static cursor SVG expected")
     node = out / "public" / "app.js"
     subprocess.run(["node", "--check", str(node)], check=True, timeout=7, env=child_env())
     guard(b"__ICU_ADMIN_CSRF__" in (out / "app/admin-template.html").read_bytes(), "Missing admin CSRF marker")
