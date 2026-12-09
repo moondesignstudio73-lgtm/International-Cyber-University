@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__,2).'/app/bootstrap.php';
-require dirname(__DIR__,2).'/app/members.php';
-if(is_file(dirname(__DIR__,2).'/app/member-view.php'))require dirname(__DIR__,2).'/app/member-view.php';
+require dirname(__DIR__).'/runtime-loader.php';
+require ICU26_APP_DIR.'/members.php';
+if(is_file(ICU26_APP_DIR.'/member-view.php'))require ICU26_APP_DIR.'/member-view.php';
 securityHeaders();
 header('Content-Type: text/html; charset=utf-8');
 
@@ -29,7 +29,7 @@ function memberFlash(string $field): string {
 }
 function configuredMemberProviders(): array {
     // The OAuth provider module exposes configured buttons; leave disabled until integrated.
-    $ext=dirname(__DIR__,2).'/app/social-oauth.php';
+    $ext=ICU26_APP_DIR.'/social-oauth.php';
     if(!is_file($ext))return [];
     require_once $ext;
     $buttons=[];

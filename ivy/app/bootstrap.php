@@ -4,7 +4,9 @@ declare(strict_types=1);
 /*
  * PHP 8.0+, PDO MySQL, GD (JPEG, PNG; WebP if accepted), Fileinfo, Sessions,
  * openssl/HTTPS, and InnoDB with utf8mb4; no Composer dependency.
- * Serve only ivy/public, with app, schema and config outside the document root.
+ * Prefer serving only ivy/public, with app, schema and config outside the root.
+ * The separately verified fixed app/private shared-hosting layout is supported
+ * only through guarded-layout.php; arbitrary public-root storage stays denied.
  * ICU26_CONFIG_PATH may override the sibling config.private.php path.
  * A private PHP file outside www/public must return an array with:
  *   'dsn' => 'mysql:host=<host>;dbname=<name>;charset=utf8mb4',
@@ -15,11 +17,12 @@ declare(strict_types=1);
  *   'rate_key' => <64 hex characters from random_bytes(32)>,
  *   'application_key' => <separate 64 hex characters from random_bytes(32)>,
  *   'admin_password_hash' => <output of password_hash for one owner's strong password>.
- * Never commit/deploy this file inside the Web root or seed a default password.
+ * Never commit secrets or use an unverified public-root path or default password.
  */
 ini_set('display_errors','0');
 ini_set('log_errors','0');
 date_default_timezone_set('UTC');
+require_once __DIR__.'/guarded-layout.php';
 
 final class ClientProblem extends RuntimeException {
     public function __construct(public int $httpCode, string $msg) {parent::__construct($msg);}
@@ -45,14 +48,21 @@ function sendJson(array $value,int $code=200): void {
 function config(): array {
     static $value;
     if (isset($value)) return $value;
-    $s=getenv('ICU26_CONFIG_PATH') ?: dirname(__DIR__).'/config.private.php';
+    $s=runtimeConfigPath();
     if(!is_file($s)||!is_readable($s))throw new RuntimeException('Not configured');
     $real=realpath($s);
-    if($real===false||insidePublic($real))throw new RuntimeException('Invalid config');
+    if($real===false||(insidePublic($real)&&(!icu26PathSame($s,$real)||is_link($s)||!icu26GuardedPrivate($real,'config'))))throw new RuntimeException('Invalid config');
     $c=require $real;
     if(!is_array($c)||!is_string($c['origin']??null)||!preg_match('~\Ahttps://[a-z0-9.-]+(?::[1-9][0-9]{0,4})?\z~D',$c['origin']))throw new RuntimeException('Invalid config');
+    if(insidePublic($real)&&$c['origin']!==ICU26_GUARDED_ORIGIN)throw new RuntimeException('Invalid guarded origin');
     if(!is_string($c['rate_key']??null)||!preg_match('/\A[a-f0-9]{64}\z/D',$c['rate_key']))throw new RuntimeException('Invalid rate key');
     return $value=$c;
+}
+function runtimeConfigPath(): string {
+    $override=getenv('ICU26_CONFIG_PATH');if($override)return $override;
+    $app=realpath(__DIR__);
+    if($app!==false&&insidePublic($app))return icu26GuardedLayout()['private'].'/config.private.php';
+    return dirname(__DIR__).'/config.private.php';
 }
 function insidePublic(string $path): bool {
     $path=rtrim($path,DIRECTORY_SEPARATOR);
@@ -63,7 +73,7 @@ function insidePublic(string $path): bool {
     return false;
 }
 function enforcePublicLayout(): void {
-    $dir=realpath(__DIR__); if($dir===false||insidePublic($dir))throw new RuntimeException('Unsafe document root');
+    $dir=realpath(__DIR__); if($dir===false||(insidePublic($dir)&&!icu26GuardedApp($dir)))throw new RuntimeException('Unsafe document root');
 }
 function db(): PDO {
     static $connection;

@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__,2).'/app/bootstrap.php';
-require dirname(__DIR__,2).'/app/repository.php';
-require dirname(__DIR__,2).'/app/applications.php';
+require dirname(__DIR__).'/runtime-loader.php';
+require ICU26_APP_DIR.'/repository.php';
+require ICU26_APP_DIR.'/applications.php';
 securityHeaders();
 
 try {

@@ -21,7 +21,7 @@ function addPost(PDO $db,string $id,string $type,string $status,string $title,st
 function mediaDir(): string {
     if(empty(config()['media_dir'])||!is_string(config()['media_dir']))throw new RuntimeException('Invalid media directory');
     $dir=realpath(config()['media_dir']);
-    if($dir===false||!is_dir($dir)||insidePublic($dir))throw new RuntimeException('Invalid media directory');
+    if($dir===false||!is_dir($dir)||(insidePublic($dir)&&(!icu26PathSame(config()['media_dir'],$dir)||is_link(config()['media_dir'])||!icu26GuardedPrivate($dir,'media'))))throw new RuntimeException('Invalid media directory');
     return $dir;
 }
 function filepath(string $key): string {

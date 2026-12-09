@@ -83,7 +83,7 @@ function fetchSchoolNoticeUpstream(): ?array {
 function fetchSchoolNotices(bool $refresh=true): ?array {
     $path=config()['school_notice_cache_dir']??null;
     $dir=is_string($path)?realpath($path):false;
-    if($dir===false||insidePublic($dir)||!is_dir($dir)||!is_writable($dir))return null;
+    if($dir===false||(insidePublic($dir)&&(!icu26PathSame($path,$dir)||is_link($path)||!icu26GuardedPrivate($dir,'cache')))||!is_dir($dir)||!is_writable($dir))return null;
     $file=$dir.DIRECTORY_SEPARATOR.'verified-v1.json';
     $lock=$dir.DIRECTORY_SEPARATOR.'refresh-v1.lock';
     if(is_link($file)||is_link($lock))return null;

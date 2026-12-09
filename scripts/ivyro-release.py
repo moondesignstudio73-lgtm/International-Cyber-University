@@ -21,10 +21,10 @@ GENERATED = (
     "public/members.css", "public/app.js", "app/admin-template.html",
 )
 CODE = (
-    "public/.htaccess", "public/robots.txt", "public/admin/index.php",
+    "public/.htaccess", "public/robots.txt", "public/runtime-loader.php", "public/admin/index.php",
     "public/api/index.php", "public/media/index.php", "public/member/index.php",
     "public/oauth/index.php", "public/officers/index.php", "public/officers/officers.css",
-    "public/school-notices/index.php", "app/bootstrap.php", "app/repository.php",
+    "public/school-notices/index.php", "app/bootstrap.php", "app/guarded-layout.php", "app/repository.php",
     "app/applications.php", "app/members.php", "app/member-view.php",
     "app/social-oauth.php", "app/school-notices.php",
 )

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__,2).'/app/bootstrap.php';
+require dirname(__DIR__).'/runtime-loader.php';
 
 securityHeaders();
 header('Content-Type: text/html; charset=utf-8');

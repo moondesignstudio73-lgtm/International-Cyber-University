@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__,2).'/app/bootstrap.php';
-require_once dirname(__DIR__,2).'/app/members.php';
-require_once dirname(__DIR__,2).'/app/social-oauth.php';
+require_once dirname(__DIR__).'/runtime-loader.php';
+require_once ICU26_APP_DIR.'/members.php';
+require_once ICU26_APP_DIR.'/social-oauth.php';
 
 securityHeaders();
 header('Content-Type: text/html; charset=utf-8');

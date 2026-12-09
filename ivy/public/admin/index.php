@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__,2).'/app/bootstrap.php';
+require dirname(__DIR__).'/runtime-loader.php';
 securityHeaders();
 header('Content-Type: text/html; charset=utf-8');
 
@@ -11,7 +11,7 @@ function loginUI(string $message='',int $status=200): void {
     echo '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>운영진 로그인 | 26학번 커뮤니티</title><link rel="stylesheet" href="/style.css"></head><body><main class="wrap"><section class="section panel"><h1>커뮤니티 운영 도구</h1><p>운영진만 공지, 게시글과 신청서를 관리할 수 있습니다.</p><form method="post" action="/admin"><label>운영자 비밀번호 <input name="password" type="password" autocomplete="current-password" maxlength="256" required></label><input name="csrf" type="hidden" value="'.$token.'"><input name="action" type="hidden" value="login"><button type="submit" class="button primary">로그인</button><p role="status">'.$msg.'</p></form><p><a href="/">커뮤니티 홈</a></p></section></main></body></html>';
 }
 function ownerPanel(): void {
-    $page=file_get_contents(dirname(__DIR__,2).'/app/admin-template.html');
+    $page=file_get_contents(ICU26_APP_DIR.'/admin-template.html');
     if($page===false||substr_count($page,'__ICU_ADMIN_CSRF__')!==1)throw new RuntimeException('Panel not built');
     $logout='<form method="post" action="/admin" aria-label="운영진 로그아웃"><input type="hidden" name="csrf" value="__ICU_ADMIN_CSRF__"><input type="hidden" name="action" value="logout"><button class="button secondary" type="submit">로그아웃</button></form>';
     if(method()!=='HEAD')echo str_replace('__ICU_ADMIN_CSRF__',e(sessionToken()),str_replace('</main>', $logout.'</main>',$page));
