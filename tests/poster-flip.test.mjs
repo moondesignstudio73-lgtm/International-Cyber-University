@@ -15,7 +15,7 @@ function events(target = {}) {
 }
 function element(tag, attributes = {}) {
   const attrs = new Map(Object.entries(attributes)), classes = new Set();
-  const node = events({ tagName: tag.toUpperCase(), dataset: {}, children: [], parentElement: null, hidden: 'hidden' in attributes, inert: 'inert' in attributes, disabled: false, tabIndex: Number(attributes.tabindex ?? 0), style: {}, textContent: '',
+  const node = events({ tagName: tag.toUpperCase(), dataset: {}, children: [], parentElement: null, hidden: 'hidden' in attributes, inert: 'inert' in attributes, disabled: false, tabIndex: Number(attributes.tabindex ?? (tag === 'a' && 'href' in attributes ? 0 : -1)), style: {}, textContent: '',
     classList: { add(...names) { names.forEach(name => classes.add(name)); }, remove(...names) { names.forEach(name => classes.delete(name)); }, contains(name) { return classes.has(name); }, toggle(name, force) { const on = force ?? !classes.has(name); if (on) classes.add(name); else classes.delete(name); return on; } },
     setAttribute(name, value) { attrs.set(name, String(value)); if (name === 'tabindex') this.tabIndex = Number(value); if (name === 'hidden') this.hidden = true; if (name === 'inert') this.inert = true; },
     getAttribute(name) { return attrs.get(name) ?? null; },
@@ -33,19 +33,19 @@ function element(tag, attributes = {}) {
   return node;
 }
 
-function browser({ reduced = false, loaded = true, failed = false, io = true, present = true, hidden = false, fine = true } = {}) {
+function browser({ reduced = false, loaded = true, failed = false, io = true, present = true, hidden = false, fine = true, initialFocus = null } = {}) {
   const body = element('body'), root = element('figure', { 'data-poster-flip': '' }), rotor = element('div', { 'data-poster-rotor': '' });
-  const front = element('a', { 'data-poster-face': '', href: '/poster.webp' }), back = element('a', { 'data-poster-face': '', href: '/poster-alternate.svg', hidden: '', inert: '', tabindex: '-1', 'aria-hidden': 'true' });
+  const link = element('a', { 'data-poster-link': '', href: '/officers/' }), apply = element('a', { href: '/apply' });
+  const front = element('span', { 'data-poster-face': '', 'aria-hidden': 'false' }), back = element('span', { 'data-poster-face': '', hidden: '', 'aria-hidden': 'true' });
   const original = element('img'), alternate = element('img');
   Object.assign(original, { complete: true, naturalWidth: 900 }); Object.assign(alternate, { complete: loaded, naturalWidth: failed ? 0 : loaded ? 900 : 0 });
   front.append(original); back.append(alternate); rotor.append(front, back);
-  const controls = element('div', { 'data-poster-controls': '', hidden: '' }), prev = element('button', { 'data-poster-prev': '' }), next = element('button', { 'data-poster-next': '' }), toggle = element('button', { 'data-poster-toggle': '' }), count = element('span', { 'data-poster-count': '' }), status = element('span', { 'data-poster-status': '' });
-  controls.append(prev, count, next, toggle); root.append(rotor, controls, status); if (present) body.append(root);
+  link.append(rotor); root.append(link); if (present) body.append(root); body.append(apply);
   const timers = new Map(), observers = []; let timerId = 0, now = 0, scheduled = 0, focusMoves = 0;
-  const document = events({ body, documentElement: element('html'), readyState: 'complete', hidden, activeElement: null,
+  const document = events({ body, documentElement: element('html'), readyState: 'complete', hidden, activeElement: initialFocus === 'poster' ? link : initialFocus === 'apply' ? apply : null,
     querySelector: selector => body.querySelector(selector), querySelectorAll: selector => body.querySelectorAll(selector), createElement: forbidden,
   });
-  for (const node of [root, front, back, prev, next, toggle]) node.focus = () => { focusMoves++; document.activeElement = node; };
+  for (const node of [root, link, apply]) node.focus = () => { focusMoves++; document.activeElement = node; };
   const motion = events({ matches: reduced }); motion.addListener = callback => motion.addEventListener('change', callback);
   const window = events({ innerHeight: 800, innerWidth: 1200, matchMedia(query) { if (query === '(prefers-reduced-motion: reduce)') return motion; assert.equal(query, '(hover: hover) and (pointer: fine)'); return { matches: fine }; }, getComputedStyle: () => ({ visibility: 'visible', display: 'block' }) });
   const clock = {
@@ -69,26 +69,37 @@ function browser({ reduced = false, loaded = true, failed = false, io = true, pr
   }
   vm.runInNewContext(posterFlipScript, sandbox, { timeout: 1000 });
   const focus = node => { const previous = document.activeElement; document.activeElement = node; if (root.contains(previous)) root.fire('focusout', { target: previous, relatedTarget: node }); if (root.contains(node)) root.fire('focusin', { target: node, relatedTarget: previous }); };
-  return { root, rotor, front, back, original, alternate, controls, prev, next, toggle, count, status, window, document, motion, timers, observers, clock, focus, focusMoves: () => focusMoves, scheduled: () => scheduled };
+  return { root, rotor, link, apply, front, back, original, alternate, window, document, motion, timers, observers, clock, focus, focusMoves: () => focusMoves, scheduled: () => scheduled };
 }
 function accessibleFace(page, expected) {
+  assert.equal(page.link.tabIndex, 0, 'The persistent poster link must always stay in tab order');
+  assert.equal(page.link.inert, false, 'A transition must never make the persistent link inert');
+  assert.equal(page.link.hidden, false);
+  assert.equal(page.link.getAttribute('href'), '/officers/');
+  assert.equal(page.link.getAttribute('aria-hidden'), null);
   for (const [index, face] of [page.front, page.back].entries()) {
-    assert.equal(face.tabIndex, index === expected ? 0 : -1, 'Only the visible face may enter tab order');
-    assert.equal(face.inert, index !== expected, 'Inactive face must be inert');
+    assert.equal(face.tagName, 'SPAN', 'Poster faces are not independent interactive links');
+    assert.equal(face.tabIndex, -1, 'Noninteractive faces must never become tab stops');
     assert.equal(face.getAttribute('aria-hidden'), index === expected ? 'false' : 'true');
   }
 }
 function transitionDone(page) { page.rotor.fire('transitionend', { target: page.rotor, propertyName: 'transform' }); }
 
-test('no-JavaScript markup preserves the original link and hides alternate controls', () => {
-  const faces = posterFlipMarkup.match(/<a\b[^>]*data-poster-face[^>]*>/g);
+test('markup has one persistent officers link and no controls, caption, count or reserved control styles', () => {
+  const links = posterFlipMarkup.match(/<a\b[^>]*>/g);
+  assert.equal(links?.length, 1);
+  assert.match(links[0], /data-poster-link/);
+  assert.match(links[0], /href="\/officers\/"/);
+  assert.match(links[0], /aria-label="[^"]+"/);
+  assert.doesNotMatch(links[0], /\s(?:hidden|inert|tabindex)(?:\s|=|>)/);
+  const faces = posterFlipMarkup.match(/<span\b[^>]*data-poster-face[^>]*>/g);
   assert.equal(faces?.length, 2);
-  assert.match(faces[0], /href="\/poster\.webp"/);
   assert.doesNotMatch(faces[0], /\s(?:hidden|inert)(?:\s|=|>)/);
   assert.match(faces[1], /\shidden(?:\s|=|>)/);
-  assert.match(faces[1], /\sinert(?:\s|=|>)/);
-  assert.match(faces[1], /tabindex="-1"/);
-  assert.match(posterFlipMarkup, /<[^>]*data-poster-controls[^>]*\shidden(?:\s|=|>)/);
+  assert.match(posterFlipMarkup, /src="\/poster\.webp"/);
+  assert.doesNotMatch(posterFlipMarkup, /<button\b|<figcaption\b|data-poster-(?:controls|prev|next|toggle|count|status)/);
+  assert.doesNotMatch(posterFlipStyles, /poster-flip__(?:controls|caption|sr-only)|data-poster-count/);
+  assert.doesNotMatch(posterFlipScript, /data-poster-(?:controls|prev|next|toggle|count|status)/);
   assert.match(posterFlipStyles, /rotateY\(/);
   assert.match(posterFlipStyles, /700ms|\.7s/);
   assert.match(posterFlipStyles, /prefers-reduced-motion:\s*reduce/);
@@ -98,61 +109,70 @@ test('no-JavaScript markup preserves the original link and hides alternate contr
 
 test('enhancement waits for the alternate image and changes no content before it loads', () => {
   const page = browser({ loaded: false });
-  assert.equal(page.controls.hidden, true);
-  assert.equal(page.front.tabIndex, 0);
-  assert.equal(page.back.tabIndex, -1);
+  accessibleFace(page, 0);
+  assert.equal(page.back.hidden, true);
   assert.equal(page.timers.size, 0);
   page.alternate.complete = true; page.alternate.naturalWidth = 900; page.alternate.fire('load');
   page.observers.forEach(observer => observer.emit(true));
-  assert.equal(page.controls.hidden, false);
+  assert.equal(page.back.hidden, false);
   accessibleFace(page, 0);
   assert.equal(page.timers.size, 1);
-  assert.equal([...page.timers.values()][0].delay, 12000);
+  assert.equal([...page.timers.values()][0].delay, 5000);
+  assert.equal(page.root.querySelectorAll('button').length, 0);
 });
 
-test('automatic flipping runs once per twelve seconds and exposes a single face after transition', () => {
+test('flip starts stay exactly five seconds apart independently of transition completion', () => {
   const page = browser(); page.observers.forEach(observer => observer.emit(true));
   accessibleFace(page, 0);
-  page.clock.advance(11999); accessibleFace(page, 0);
+  page.clock.advance(4999); accessibleFace(page, 0);
   page.clock.advance(1); accessibleFace(page, -1);
+  assert.equal(page.timers.size, 2, 'One auto timeout and one bounded transition fallback');
+  page.clock.advance(700);
   transitionDone(page); accessibleFace(page, 1);
   assert.equal(page.timers.size, 1, 'Transition completion leaves only the next automatic timeout');
-  page.clock.advance(12000); accessibleFace(page, -1);
+  page.clock.advance(4299); accessibleFace(page, 1);
+  page.clock.advance(1); accessibleFace(page, -1);
   page.clock.advance(750); accessibleFace(page, 0);
   assert.equal(page.timers.size, 1, 'Missing transitionend uses one bounded fallback');
+  page.clock.advance(4249); accessibleFace(page, 0);
+  page.clock.advance(1); accessibleFace(page, -1);
   assert.equal(page.focusMoves(), 0);
 });
 
-test('manual buttons preserve focus, ignore rapid duplicate transitions and restore one active face', () => {
-  const page = browser(); page.observers.forEach(observer => observer.emit(true));
-  page.focus(page.next); assert.equal(page.timers.size, 0);
-  page.next.fire('click'); accessibleFace(page, -1);
-  for (let index = 0; index < 10; index++) page.next.fire('click');
-  assert.equal(page.timers.size, 1, 'Repeated clicks cannot create parallel transition timers');
-  transitionDone(page); accessibleFace(page, 1);
-  assert.equal(page.document.activeElement, page.next);
-  assert.equal(page.timers.size, 0, 'Focus within the poster keeps automatic flipping paused');
-  page.focus(page.prev); page.prev.fire('click'); page.clock.advance(750); accessibleFace(page, 0);
-  assert.equal(page.document.activeElement, page.prev);
-  assert.equal(page.focusMoves(), 0, 'Script must not move focus from a control');
-});
-
-test('focus on either visible poster or its controls prevents automatic focus displacement', () => {
-  for (const target of ['front', 'back', 'prev', 'next', 'toggle']) {
-    const page = browser(); page.observers.forEach(observer => observer.emit(true));
-    const index = target === 'back' ? 1 : 0;
-    if (index === 1) { page.clock.advance(12000); transitionDone(page); }
-    page.focus(page[target]); page.clock.advance(60000);
+test('initial poster focus and focus on either displayed face keep the persistent link stable', () => {
+  for (const initial of [true, false]) for (const index of [0, 1]) {
+    if (initial && index === 1) continue;
+    const page = browser({ initialFocus: initial ? 'poster' : null }); page.observers.forEach(observer => observer.emit(true));
+    if (index === 1) { page.clock.advance(5000); transitionDone(page); }
+    page.focus(page.link); page.clock.advance(60000);
     accessibleFace(page, index);
-    assert.equal(page.document.activeElement, page[target]);
+    assert.equal(page.document.activeElement, page.link);
     assert.equal(page.focusMoves(), 0);
     assert.equal(page.timers.size, 0);
   }
 });
 
+test('focus during a flip remains on the persistent link and leaving for apply resumes without moving focus', () => {
+  const page = browser(); page.observers.forEach(observer => observer.emit(true));
+  page.clock.advance(5000); accessibleFace(page, -1);
+  page.focus(page.link); page.clock.advance(750); accessibleFace(page, 1);
+  assert.equal(page.document.activeElement, page.link);
+  assert.equal(page.timers.size, 0);
+  page.focus(page.apply); assert.equal(page.timers.size, 1);
+  page.clock.advance(5000); accessibleFace(page, -1);
+  page.clock.advance(750); accessibleFace(page, 0);
+  assert.equal(page.document.activeElement, page.apply);
+  assert.equal(page.apply.getAttribute('href'), '/apply');
+  assert.equal(page.focusMoves(), 0);
+  const external = browser({ initialFocus: 'apply' }); external.observers.forEach(observer => observer.emit(true));
+  external.clock.advance(5000); accessibleFace(external, -1);
+  assert.equal(external.document.activeElement, external.apply);
+  assert.equal(external.focusMoves(), 0);
+});
+
 test('focus, hover, page visibility and viewport each cancel auto work and resume at most one timeout', () => {
   const cases = [
-    [page => page.focus(page.front), page => page.focus(null)],
+    [page => page.focus(page.link), page => page.focus(null)],
     [page => page.root.fire('pointerenter', { pointerType: 'mouse' }), page => page.root.fire('pointerleave', { pointerType: 'mouse' })],
     [page => { page.document.hidden = true; page.document.fire('visibilitychange'); }, page => { page.document.hidden = false; page.document.fire('visibilitychange'); }],
     [page => page.observers[0].emit(false), page => page.observers[0].emit(true)],
@@ -168,16 +188,14 @@ test('focus, hover, page visibility and viewport each cancel auto work and resum
   }
 });
 
-test('reduced motion disables automatic movement and manual changes are immediate', () => {
+test('reduced motion keeps the original still and settles a live transition without more movement', () => {
   const page = browser({ reduced: true }); page.observers.forEach(observer => observer.emit(true));
   assert.equal(page.timers.size, 0);
-  page.focus(page.next); page.next.fire('click'); accessibleFace(page, 1);
-  assert.equal(page.timers.size, 0);
-  page.prev.fire('click'); accessibleFace(page, 0);
-  page.toggle.fire('click'); page.clock.advance(60000);
+  page.clock.advance(60000);
   accessibleFace(page, 0); assert.equal(page.timers.size, 0);
+  assert.equal(page.root.classList.contains('is-visible'), false);
   const live = browser(); live.observers.forEach(observer => observer.emit(true));
-  live.clock.advance(12000); accessibleFace(live, -1);
+  live.clock.advance(5000); accessibleFace(live, -1);
   live.motion.matches = true; live.motion.fire('change'); accessibleFace(live, 1);
   assert.equal(live.timers.size, 0);
   live.motion.matches = false;
@@ -188,7 +206,7 @@ test('reduced motion disables automatic movement and manual changes are immediat
 test('a hidden page or offscreen poster settles an in-flight flip without leaving an animation timer', () => {
   for (const pause of [page => { page.document.hidden = true; page.document.fire('visibilitychange'); }, page => page.observers[0].emit(false)]) {
     const page = browser(); page.observers.forEach(observer => observer.emit(true));
-    page.clock.advance(12000); accessibleFace(page, -1);
+    page.clock.advance(5000); accessibleFace(page, -1);
     pause(page); accessibleFace(page, 1);
     assert.equal(page.timers.size, 0);
     assert.equal(page.root.classList.contains('is-flipping'), false);
@@ -196,39 +214,45 @@ test('a hidden page or offscreen poster settles an in-flight flip without leavin
   }
 });
 
-test('explicit poster auto control pauses and resumes without adding ticker controls or stored preferences', () => {
+test('the CSS border is decorative and pauses offscreen, hidden or reduced without an animation loop', () => {
   const page = browser(); page.observers.forEach(observer => observer.emit(true));
-  page.toggle.fire('click'); assert.equal(page.timers.size, 0);
-  page.clock.advance(60000); accessibleFace(page, 0);
-  page.toggle.fire('click'); assert.equal(page.timers.size, 1);
-  assert.doesNotMatch(posterFlipMarkup, /data-marquee-toggle/);
+  assert.equal(page.root.classList.contains('is-visible'), true);
+  page.observers[0].emit(false); assert.equal(page.root.classList.contains('is-visible'), false);
+  page.observers[0].emit(true); assert.equal(page.root.classList.contains('is-visible'), true);
+  page.document.hidden = true; page.document.fire('visibilitychange'); assert.equal(page.root.classList.contains('is-visible'), false);
+  page.document.hidden = false; page.document.fire('visibilitychange'); assert.equal(page.root.classList.contains('is-visible'), true);
+  page.motion.matches = true; page.motion.fire('change'); assert.equal(page.root.classList.contains('is-visible'), false);
+  assert.match(posterFlipStyles, /\.poster-flip__link::before\{[^}]*conic-gradient\([^}]*animation:[^;}]*10s[^}]*animation-play-state:paused[^}]*pointer-events:none/);
+  assert.match(posterFlipStyles, /\.poster-flip\.is-visible[^}]*animation-play-state:running/);
+  assert.match(posterFlipStyles, /@media\(prefers-reduced-motion:\s*reduce\)\{\s*[^}]*::before\{animation:none/);
 });
 
 test('alternate image failure returns to the original and removes all movement', () => {
   for (const options of [{ failed: true }, { loaded: false }, {}]) {
     const page = browser(options); page.observers.forEach(observer => observer.emit(true));
-    if (options.loaded !== false && !options.failed) { page.clock.advance(12000); transitionDone(page); accessibleFace(page, 1); }
+    if (options.loaded !== false && !options.failed) { page.clock.advance(5000); transitionDone(page); accessibleFace(page, 1); }
     page.alternate.naturalWidth = 0; page.alternate.fire('error');
-    assert.equal(page.controls.hidden, true);
-    assert.equal(page.front.tabIndex, 0);
-    assert.equal(page.front.inert, false);
-    assert.equal(page.back.tabIndex, -1);
-    assert.equal(page.back.inert, true);
+    accessibleFace(page, 0);
+    assert.equal(page.front.hidden, false);
+    assert.equal(page.back.hidden, true);
+    assert.equal(page.root.classList.contains('is-visible'), false);
     assert.equal(page.timers.size, 0);
     page.clock.advance(60000);
-    assert.equal(page.front.getAttribute('href'), '/poster.webp');
+    assert.equal(page.link.getAttribute('href'), '/officers/');
   }
 });
 
-test('missing observer retains manual access without RAF, scroll listeners or background loops', () => {
+test('missing observer or an initially hidden page keeps the original usable without background loops', () => {
   for (const reduced of [true, false]) {
     const page = browser({ io: false, reduced });
-    assert.equal(page.toggle.disabled, true);
-    page.next.fire('click'); if (!reduced) page.clock.advance(750);
-    accessibleFace(page, 1);
+    page.clock.advance(60000); accessibleFace(page, 0);
     assert.equal(page.observers.length, 0);
     assert.equal(page.timers.size, 0);
     assert.ok([page.window, page.document, page.root].every(target => !target.listenerTypes().some(type => ['scroll', 'wheel', 'mousemove', 'pointermove'].includes(type))));
   }
+  const hidden = browser({ hidden: true }); hidden.observers.forEach(observer => observer.emit(true));
+  hidden.clock.advance(60000); accessibleFace(hidden, 0);
+  assert.equal(hidden.timers.size, 0);
+  assert.equal(hidden.root.classList.contains('is-visible'), false);
   assert.doesNotMatch(posterFlipScript, /requestAnimationFrame|setInterval/);
 });
