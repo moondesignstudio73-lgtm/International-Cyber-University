@@ -261,6 +261,14 @@ try {
         verify(proc_close($process)===0&&str_starts_with($out,'Installer HTTP session checks passed:'),'Local HTTP session regression failed');
         echo $out;
     });
+    foreach([
+        'Rendered native forms preserve canonical admin actions and strict origin/CSRF'=>[PHP_BINARY,'-n',__DIR__.'/ivy-form-transport.php'],
+        'Actual release rendering preserves admin-only same-origin policy'=>['node','--test',__DIR__.'/ivy-form-transport.test.mjs'],
+    ] as $label=>$command){test($label,function()use($command){
+        $process=proc_open($command,[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,dirname(__DIR__));
+        verify(is_resource($process),'Cannot start form transport regression');fclose($pipes[0]);$out=stream_get_contents($pipes[1]);$error=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);$status=proc_close($process);
+        if($status!==0)fwrite(STDERR,$out.$error);verify($status===0,'Form transport regression failed');
+    });}
     if(DIRECTORY_SEPARATOR==='\\'){
         skipped('POSIX 0700/0600, symlink and full install-state checks require Linux; Windows mode bits do not prove private ACLs');
     }else{
