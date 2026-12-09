@@ -50,6 +50,10 @@ try{
         transportAssert($forms[1]===['/admin/'],$label.' must POST directly to the canonical admin directory');
         transportAssert(str_contains($html,'name="csrf"')&&str_contains($html,'synthetic-view-csrf'),$label.' lost its rendered CSRF token');
     }
+    transportAssert(!str_contains($panel,'/signout-with-chatgpt'),'PHP panel retained the obsolete cloud logout route');
+    transportAssert(substr_count($panel,'href="#admin-logout"')===1,'Existing logout link must target the native logout form');
+    transportAssert(preg_match('~<form\b(?=[^>]*\bid=["\']admin-logout["\'])(?=[^>]*\bmethod=["\']post["\'])(?=[^>]*\baction=["\']/admin/["\'])[^>]*>(.*?)</form>~is',$panel,$logout)===1,'Logout target must be the canonical native POST form');
+    transportAssert(str_contains($logout[1],'name="csrf" value="synthetic-view-csrf"')&&str_contains($logout[1],'name="action" value="logout"'),'Native logout form lost its CSRF or logout action');
     $redirect=transportFunction($admin,'redirectAdmin');
     transportAssert(preg_match('~header\(\s*["\']Location: /admin/["\']\s*,\s*true\s*,\s*303\s*\)~',$redirect)===1,'Admin redirect must preserve the canonical slash and POST/redirect/GET status');
     require $root.'/ivy/app/member-view.php';
@@ -66,7 +70,7 @@ try{
     foreach(['null','','https://foreign.example','https://university26.ivyro.net/'] as $origin){$_SERVER['HTTP_ORIGIN']=$origin;transportReject(fn()=>sameOrigin());}
     $_SERVER['HTTP_ORIGIN']='https://university26.ivyro.net';$_SERVER['HTTP_SEC_FETCH_SITE']='cross-site';transportReject(fn()=>sameOrigin());
     $_SERVER['HTTP_SEC_FETCH_SITE']='same-origin';transportReject(fn()=>csrf(null));transportReject(fn()=>csrf('wrong-fixture-token'));
-    echo "Native form transport passed: rendered admin canonical actions, same-origin heads for admin/member/OAuth, exact Origin and CSRF rejection preserved. No DB or external OAuth was used.\n";
+    echo "Native form transport passed: rendered admin canonical actions and native logout link, same-origin heads for admin/member/OAuth, exact Origin and CSRF rejection preserved. No DB or external OAuth was used.\n";
 }catch(Throwable $error){fwrite(STDERR,'Native form transport failed: '.$error->getMessage()."\n");$failed=true;}
 finally{
     $_SERVER=$oldServer;putenv($oldConfig===false?'ICU26_CONFIG_PATH':'ICU26_CONFIG_PATH='.$oldConfig);
