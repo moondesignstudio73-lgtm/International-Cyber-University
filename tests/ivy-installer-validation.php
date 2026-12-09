@@ -105,13 +105,44 @@ $secureServer=$_SERVER;
 
 try {
     test('HTTPS and exact canonical origin accepted',fn()=>installerTransport(true));
+    foreach(['GET','HEAD'] as $entryMethod){
+        test($entryMethod.' top-level cross-site setup entry accepted',function()use($secureServer,$entryMethod){
+            $_SERVER=array_replace($secureServer,['REQUEST_METHOD'=>$entryMethod,'HTTP_SEC_FETCH_SITE'=>'cross-site','HTTP_SEC_FETCH_MODE'=>'navigate','HTTP_SEC_FETCH_DEST'=>'document']);
+            unset($_SERVER['HTTP_ORIGIN']);installerTransport(false);
+        });
+        test($entryMethod.' entry without Fetch Metadata or Origin accepted',function()use($secureServer,$entryMethod){
+            $_SERVER=array_replace($secureServer,['REQUEST_METHOD'=>$entryMethod]);
+            unset($_SERVER['HTTP_ORIGIN'],$_SERVER['HTTP_SEC_FETCH_SITE']);installerTransport(false);
+        });
+    }
+    foreach([
+        'insecure setup entry'=>['HTTPS'=>'off','SERVER_PORT'=>'80'],
+        'foreign-host setup entry'=>['HTTP_HOST'=>'another-account.ivyro.net'],
+        'cross-site fetch'=>['HTTP_SEC_FETCH_MODE'=>'cors','HTTP_SEC_FETCH_DEST'=>'empty'],
+        'cross-site frame'=>['HTTP_SEC_FETCH_DEST'=>'iframe'],
+    ] as $label=>$override){
+        test($label.' rejected',function()use($secureServer,$override,$label){
+            $_SERVER=array_replace($secureServer,['REQUEST_METHOD'=>'GET','HTTP_SEC_FETCH_SITE'=>'cross-site','HTTP_SEC_FETCH_MODE'=>'navigate','HTTP_SEC_FETCH_DEST'=>'document'],$override);
+            rejected(fn()=>installerTransport(false),$label==='insecure setup entry'?426:403);
+        });
+    }
+    test('Setup form sets its referrer policy inside head before resources and form',function(){
+        $source=(string)file_get_contents(dirname(__DIR__).'/ivy/public/setup/index.php');
+        $meta='<meta name="referrer" content="same-origin">';
+        verify(substr_count($source,$meta)===1,'Setup must have one explicit same-origin referrer policy');
+        $position=strpos($source,$meta);
+        verify(strpos($source,'<head>')<$position&&$position<strpos($source,'<link rel="stylesheet"')&&$position<strpos($source,'<form '),'Referrer policy must precede requests inside head');
+    });
     foreach([
         'HTTP'=>['HTTPS'=>'off','SERVER_PORT'=>'80'],
         'spoofed forwarding header'=>['HTTPS'=>'off','SERVER_PORT'=>'80','HTTP_X_FORWARDED_PROTO'=>'https'],
         'different host'=>['HTTP_HOST'=>'another-account.ivyro.net'],
         'different origin'=>['HTTP_ORIGIN'=>'https://example.invalid'],
         'missing origin'=>['HTTP_ORIGIN'=>''],
+        'null origin'=>['HTTP_ORIGIN'=>'null'],
+        'same-site request'=>['HTTP_SEC_FETCH_SITE'=>'same-site'],
         'cross-site request'=>['HTTP_SEC_FETCH_SITE'=>'cross-site'],
+        'cross-site navigation POST'=>['HTTP_SEC_FETCH_SITE'=>'cross-site','HTTP_SEC_FETCH_MODE'=>'navigate','HTTP_SEC_FETCH_DEST'=>'document'],
     ] as $label=>$override){
         test($label.' rejected',function()use($secureServer,$override,$label){$_SERVER=array_replace($secureServer,$override);rejected(fn()=>installerTransport(true),in_array($label,['HTTP','spoofed forwarding header'],true)?426:403);});
     }

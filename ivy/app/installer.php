@@ -74,7 +74,7 @@ function installerValidateGrant(array $grant,string $stateDir,string $docroot,in
        $grant['issued_at']>$now||$grant['expires_at']<=$now||$grant['expires_at']<=$grant['issued_at']||
        $grant['expires_at']-$grant['issued_at']>ICU26_INSTALL_LIFETIME||
        !is_string($grant['token_hash']??null)||!preg_match('/\A[a-f0-9]{64}\z/D',$grant['token_hash']))
-        bad(404,'설치 준비가 되어 있지 않거나 설치 가능 시간이 지났습니다.');
+        bad(404,'��ġ �غ� �Ǿ� ���� �ʰų� ��ġ ���� �ð��� �������ϴ�.');
     foreach(['config_path','media_dir','db_host','db_user'] as $key)if(!is_string($grant[$key]??null))throw new RuntimeException('Invalid installation grant');
     if(!preg_match('/\A(?:localhost|[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)\z/iD',$grant['db_host'])||
        !preg_match('/\A[a-zA-Z0-9_-]{1,64}\z/D',$grant['db_user'])||
@@ -87,7 +87,7 @@ function installerValidateGrant(array $grant,string $stateDir,string $docroot,in
        (insidePublic($media)&&!icu26GuardedPrivate($media,'media',true)))throw new RuntimeException('Unexpected guarded installation directory');
     if(installerInside($stateDir,$media)||installerInside($media,$stateDir))throw new RuntimeException('Installation and media directories overlap');
     if(file_exists($config)||is_link($config)||file_exists($stateDir.'/install.used')||file_exists($stateDir.'/installed.json'))
-        bad(409,'최초 설치가 이미 실행되었습니다. 운영자에게 확인해 주세요.');
+        bad(409,'���� ��ġ�� �̹� ����Ǿ����ϴ�. ��ڿ��� Ȯ���� �ּ���.');
     return $grant;
 }
 function installerContext(): array {
@@ -100,10 +100,14 @@ function installerContext(): array {
 }
 function installerTransport(bool $mutation=false): void {
     if(!in_array(strtolower((string)($_SERVER['HTTPS']??'')),['on','1'],true)&&(int)($_SERVER['SERVER_PORT']??0)!==443)
-        bad(426,'HTTPS 주소에서 설치해 주세요.');
-    if(strtolower((string)($_SERVER['HTTP_HOST']??''))!=='university26.ivyro.net')bad(403,'허용되지 않은 설치 주소입니다.');
-    if(!in_array($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin',['same-origin','none'],true))bad(403,'이 사이트에서 다시 시도해 주세요.');
-    if($mutation&&($_SERVER['HTTP_ORIGIN']??'')!==ICU26_INSTALL_ORIGIN)bad(403,'이 사이트에서 다시 시도해 주세요.');
+        bad(426,'HTTPS �ּҿ��� ��ġ�� �ּ���.');
+    if(strtolower((string)($_SERVER['HTTP_HOST']??''))!=='university26.ivyro.net')bad(403,'������ ���� ��ġ �ּ��Դϴ�.');
+    $sameSite=in_array($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin',['same-origin','none'],true);
+    // A link may enter the read-only setup page from another site. Only a
+    // top-level navigation gets this exception; mutation checks stay strict.
+    if(!$sameSite&&($mutation||($_SERVER['HTTP_SEC_FETCH_MODE']??'')!=='navigate'||($_SERVER['HTTP_SEC_FETCH_DEST']??'')!=='document'))
+        bad(403,'�� ����Ʈ���� �ٽ� �õ��� �ּ���.');
+    if($mutation&&($_SERVER['HTTP_ORIGIN']??'')!==ICU26_INSTALL_ORIGIN)bad(403,'�� ����Ʈ���� �ٽ� �õ��� �ּ���.');
 }
 function installerSession(array $context): void {
     $sessions=installerDirectory($context['directory'].'/sessions',$context['grant']['document_root'],true);
@@ -148,7 +152,7 @@ function installerAttempt(string $directory): void {
     $file=fopen($path,'r+b');if(!$file)throw new RuntimeException('Installation counter unavailable');
     try{
         $raw=stream_get_contents($file,16);if(!is_string($raw)||!preg_match('/\A[0-9]{1,3}\n?\z/D',$raw))throw new RuntimeException('Invalid installation counter');
-        $count=(int)$raw;if($count>=10)bad(429,'설치 시도 횟수를 초과했습니다. 운영자에게 확인해 주세요.');
+        $count=(int)$raw;if($count>=10)bad(429,'��ġ �õ� Ƚ���� �ʰ��߽��ϴ�. ��ڿ��� Ȯ���� �ּ���.');
         $bytes=(string)($count+1)."\n";rewind($file);
         if(!ftruncate($file,0)||fwrite($file,$bytes)!==strlen($bytes)||!fflush($file)||(function_exists('fsync')&&!fsync($file)))throw new RuntimeException('Installation counter write failed');
     }finally{fclose($file);}
@@ -190,11 +194,11 @@ function installerBuildConfig(array $grant,string $dbPassword,string $adminPassw
 }
 function installerValidateCredentials(array $form,array $grant): array {
     $token=$form['token']??null;
-    if(!is_string($token)||strlen($token)>128||!hash_equals($grant['token_hash'],hash('sha256',$token)))bad(403,'설치 암호를 확인해 주세요.');
+    if(!is_string($token)||strlen($token)>128||!hash_equals($grant['token_hash'],hash('sha256',$token)))bad(403,'��ġ ��ȣ�� Ȯ���� �ּ���.');
     $dbPassword=$form['db_password']??null;$password=$form['admin_password']??null;$confirmation=$form['admin_confirmation']??null;
-    if(!is_string($dbPassword)||$dbPassword===''||strlen($dbPassword)>512||str_contains($dbPassword,"\0"))bad(400,'DB 비밀번호를 확인해 주세요.');
+    if(!is_string($dbPassword)||$dbPassword===''||strlen($dbPassword)>512||str_contains($dbPassword,"\0"))bad(400,'DB ��й�ȣ�� Ȯ���� �ּ���.');
     if(!is_string($password)||strlen($password)<14||strlen($password)>72||str_contains($password,"\0")||$password!==$confirmation)
-        bad(400,'운영자 비밀번호를 14~72바이트로 입력하고 확인란을 맞춰 주세요.');
+        bad(400,'��� ��й�ȣ�� 14~72����Ʈ�� �Է��ϰ� Ȯ�ζ��� ���� �ּ���.');
     return ['db_password'=>$dbPassword,'admin_password'=>$password];
 }
 function installerCommit(array $context,array $config): void {
