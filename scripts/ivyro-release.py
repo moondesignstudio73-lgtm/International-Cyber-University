@@ -19,6 +19,7 @@ ORIGIN = "https://university26.ivyro.net"
 GENERATED = (
     "public/index.html", "public/apply/index.html", "public/style.css",
     "public/members.css", "public/app.js", "app/admin-template.html",
+    "public/site-effects.css", "public/site-effects.js", "app/site-chrome.php",
 )
 CODE = (
     "public/.htaccess", "public/robots.txt", "public/runtime-loader.php", "public/admin/index.php",

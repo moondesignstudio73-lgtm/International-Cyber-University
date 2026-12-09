@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/ivy/app/bootstrap.php';
+require_once dirname(__DIR__).'/ivy/app/site-chrome.php';
 
 // Render the real view functions without executing their controllers, DB calls,
 // authentication writes or external OAuth requests.

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/runtime-loader.php';
+require_once ICU26_APP_DIR.'/site-chrome.php';
 
 securityHeaders();
 header('Content-Type: text/html; charset=utf-8');
@@ -57,8 +58,8 @@ $renderRole=static function(string $key)use($roles,$names):void {
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#141414">
 <title>임원 소개 | 국제 사이버 대학교 사회복지학과 26학번 커뮤니티 공간</title>
-<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/officers/officers.css"></head>
-<body><a class="skip" href="#main">본문 바로가기</a>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/officers/officers.css"><?= siteChromeHead() ?></head>
+<body data-site-chrome="yes"><a class="skip" href="#main">본문 바로가기</a>
 <header class="head"><div class="wrap head-inner">
 <a href="/" class="brand" aria-label="국제 사이버 대학교 사회복지학과 26학번 커뮤니티 공간 홈"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><span><strong>사회복지학과 26학번</strong><small>국제 사이버 대학교 · 커뮤니티 공간</small></span></a>
 <nav aria-label="주 메뉴"><a href="/#notice">공지</a><a href="/#discussion">게시판</a><a href="/#photo">활동사진</a><a href="/officers" aria-current="page" class="member-nav-link">임원 소개</a></nav>
@@ -82,5 +83,6 @@ $renderRole=static function(string $key)use($roles,$names):void {
 </section>
 <div class="officer-cta"><p>26학번 활동에 함께하고 싶다면</p><a class="button primary" href="/apply">임원 신청하기</a></div>
 </main>
+<?= siteChromeMarkup() ?>
 <footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>국제 사이버 대학교 사회복지학과 26학번 커뮤니티 공간</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links"><a class="school-home" href="https://www.gjcu.ac.kr/index" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 홈페이지 (새 탭)"><span class="school-logo"><img src="/gjcu-logo.png" alt="" width="135" height="27" loading="lazy" decoding="async"></span><span>학교 홈페이지</span></a><a class="operator-link" href="/">홈으로</a></div></div></footer>
 </body></html>
