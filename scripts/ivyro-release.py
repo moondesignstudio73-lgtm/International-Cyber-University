@@ -10,6 +10,7 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,17 +20,22 @@ ORIGIN = "https://university26.ivyro.net"
 GENERATED = (
     "public/index.html", "public/apply/index.html", "public/style.css",
     "public/members.css", "public/app.js", "app/admin-template.html",
+    "public/site-effects.css", "public/site-effects.js", "app/site-chrome.php",
+    "public/poster-flip.css", "public/poster-flip.js",
 )
 CODE = (
-    "public/.htaccess", "public/robots.txt", "public/admin/index.php",
+    "public/.htaccess", "public/robots.txt", "public/runtime-loader.php", "public/admin/index.php",
     "public/api/index.php", "public/media/index.php", "public/member/index.php",
     "public/oauth/index.php", "public/officers/index.php", "public/officers/officers.css",
-    "public/school-notices/index.php", "app/bootstrap.php", "app/repository.php",
+    "public/school-notices/index.php", "app/bootstrap.php", "app/guarded-layout.php", "app/repository.php",
     "app/applications.php", "app/members.php", "app/member-view.php",
     "app/social-oauth.php", "app/school-notices.php",
 )
 LOGO = "public/gjcu-logo.png"
-BUNDLE = CODE + GENERATED + (LOGO,)
+CURSOR = "public/site-cursor.svg"
+POSTER_ALT = "public/poster-alternate.svg"
+POSTER_DISPLAY = (POSTER_ALT, "public/poster-flip.css", "public/poster-flip.js")
+BUNDLE = CODE + GENERATED + (LOGO, CURSOR, POSTER_ALT)
 SAFE_PATH = re.compile(r"/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+")
 HOST = re.compile(r"(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+")
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -60,13 +66,41 @@ def read_source(relative):
     source = ROOT / "ivy" / relative
     if relative == LOGO:
         source = ROOT / "assets" / "gjcu-logo.png"
+    if relative == CURSOR:
+        source = ROOT / "assets" / "site-cursor.svg"
+    if relative == POSTER_ALT:
+        source = ROOT / "assets" / "poster-alternate.svg"
     guard(not source.is_symlink() and source.is_file() and source.resolve().is_relative_to(ROOT), f"Missing or unsafe code path: {relative}")
     return source.read_bytes()
 
 
+def validate_poster_alt(data):
+    """Accept only the reviewed static 900x1200 alternate poster format."""
+    guard(0 < len(data) <= 65536, "Alternate poster SVG size invalid")
+    lower = data.lower()
+    guard(b"<!doctype" not in lower and b"<!entity" not in lower and b"<?" not in lower,
+          "Alternate poster SVG declarations are not permitted")
+    try:
+        image = ET.fromstring(data.decode("utf-8"))
+    except (UnicodeDecodeError, ET.ParseError) as exc:
+        raise DeploymentError("Alternate poster must be UTF-8 SVG") from exc
+    namespace = "{http://www.w3.org/2000/svg}"
+    allowed = {namespace + tag for tag in ("svg", "title", "desc", "rect", "g", "text", "path", "circle")}
+    guard(image.tag == namespace + "svg" and image.get("width") == "900" and image.get("height") == "1200"
+          and image.get("viewBox") == "0 0 900 1200", "Expected alternate poster dimensions 900x1200")
+    for element in image.iter():
+        guard(element.tag in allowed, "Alternate poster must contain static drawing elements only")
+        for attribute, value in element.attrib.items():
+            name = attribute.rsplit("}", 1)[-1].lower()
+            guard(not name.startswith("on") and name not in {"href", "src", "style"},
+                  "Alternate poster active or external attributes are not permitted")
+            guard(not re.search(r"url\s*\(|@import|javascript:", value, re.I),
+                  "Alternate poster external resources are not permitted")
+
+
 def build(out):
     subprocess.run(["node", str(ROOT / "scripts" / "ivyro-render.mjs"), str(out)], cwd=ROOT, check=True, timeout=45, env=child_env())
-    for relative in CODE + (LOGO,):
+    for relative in CODE + (LOGO, CURSOR, POSTER_ALT):
         tmp = out / relative
         tmp.parent.mkdir(parents=True, exist_ok=True)
         tmp.write_bytes(read_source(relative))
@@ -81,12 +115,17 @@ def build(out):
             subprocess.run(["php", "-l", str(p)], stdout=subprocess.DEVNULL, check=True, timeout=7, env=child_env())
         if relative == LOGO:
             guard(data.startswith(b"\x89PNG\r\n\x1a\n"), "Official logo must be the stock PNG")
-    node = out / "public" / "app.js"
-    subprocess.run(["node", "--check", str(node)], check=True, timeout=7, env=child_env())
+        if relative == CURSOR:
+            guard(data.startswith(b'<svg ') and b'<script' not in data and b'href=' not in data and len(data) < 2048, "Static cursor SVG expected")
+        if relative == POSTER_ALT:
+            validate_poster_alt(data)
+    for relative in ("public/app.js", "public/poster-flip.js"):
+        subprocess.run(["node", "--check", str(out / relative)], check=True, timeout=7, env=child_env())
     guard(b"__ICU_ADMIN_CSRF__" in (out / "app/admin-template.html").read_bytes(), "Missing admin CSRF marker")
     for p in BUNDLE:
-        guard("poster" not in p and "schema" not in p and "private" not in p and p.split("/")[0] in ("public", "app"), "Content not allowed on this release")
-    print(f"Verified {len(BUNDLE)} code/stock-logo files; no poster, private config, database SQL or member records.")
+        guard(("poster" not in p or p in POSTER_DISPLAY) and "schema" not in p and "private" not in p and p.split("/")[0] in ("public", "app"), "Content not allowed on this release")
+    guard("public/poster.webp" not in BUNDLE, "Original poster must remain host-managed")
+    print(f"Verified {len(BUNDLE)} code/static-display files; no original poster, private config, database SQL or member records.")
 
 
 def confirmed(environment):
@@ -291,6 +330,22 @@ def deliver(out, runtime, cfg):
 
 
 def self_check():
+    sample = b'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200"><title>Fixture</title><rect width="900" height="1200" fill="#141414"/></svg>'
+    validate_poster_alt(sample)
+    for unsafe in (
+        sample.replace(b"</svg>", b"<script/></svg>"),
+        sample.replace(b"<rect ", b'<rect onload="run()" '),
+        sample.replace(b"<rect ", b'<rect href="https://foreign.example/image.svg" '),
+        sample.replace(b'fill="#141414"', b'fill="url(https://foreign.example/image.svg)"'),
+        sample.replace(b'width="900"', b'width="9000"', 1),
+        b'<!DOCTYPE svg [<!ENTITY external SYSTEM "https://foreign.example/data">]>' + sample,
+        b" " * 65537,
+    ):
+        try:
+            validate_poster_alt(unsafe)
+        except DeploymentError:
+            continue
+        raise DeploymentError("Alternate poster guard accepted unsafe fixture")
     class Model:
         def __init__(self):
             self.files = {"/www/index": b"old", "/private/in": b"fresh"}

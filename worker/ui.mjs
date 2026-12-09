@@ -1,18 +1,21 @@
+import {siteChromeHead,siteChromeMarkup} from './site-chrome.mjs';
+import {posterFlipHead,posterFlipMarkup} from './poster-flip.mjs';
 const communityTitle = '국제 사이버 대학교 사회복지학과 26학번 커뮤니티 공간';
 const contactLink = `<a class="contact-kakao" href="https://open.kakao.com/o/sXpm6Hti" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 오픈 1:1 문의 (새 탭)">카카오톡 1:1 문의 <span aria-hidden="true">↗</span></a>`;
-const schoolHomeLink = `<a class="school-home" href="https://www.gjcu.ac.kr/index" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 홈페이지 (새 탭)"><span class="school-logo"><img src="/gjcu-logo.png" alt="" width="135" height="27" loading="lazy" decoding="async"></span><span>학교 홈페이지</span></a>`;
+const schoolHomeLink = `<a class="school-home" href="https://www.gjcu.ac.kr/index" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 홈페이지 (새 탭)"><span class="school-logo"><img src="/gjcu-logo.png?v=20261210b" alt="" width="1262" height="308" loading="lazy" decoding="async"></span><span>학교 홈페이지</span></a>`;
 const schoolNoticeLink = `<a class="school-notice" href="https://www.gjcu.ac.kr/05_uniLife/index?pageNum=1&amp;subNum=1" target="_blank" rel="noopener noreferrer" aria-label="국제사이버대학교 학교 공식 공지 (새 탭)">학교 공식 공지</a>`;
 export function renderPage({admin=false, csrfToken=''}={}) {
   const token = typeof csrfToken === 'string' ? csrfToken.replace(/[&<>"']/g, '') : '';
   return `<!doctype html>
 <html lang="ko"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
+${admin?'<meta name="referrer" content="same-origin">\n':''}<meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="국제사이버대학교 사회복지학과 26학번 학우가 소식과 정보를 나누는 자율 커뮤니티.">
 <meta name="theme-color" content="#141414">
 <title>${admin?'운영 도구 | ':''}${communityTitle}</title>
-<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
-</head><body data-admin="${admin?'yes':'no'}" data-csrf="${token}">
+<link rel="stylesheet" href="/style.css?v=20261210b"><script src="/app.js" defer></script>
+${admin?'':siteChromeHead + posterFlipHead}
+</head><body ${admin?'':'data-site-chrome="yes"'} data-admin="${admin?'yes':'no'}" data-csrf="${token}">
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="head"><div class="wrap head-inner">
 <a href="/" class="brand" aria-label="사회복지학과 26학번 홈"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><span><strong>사회복지학과 26학번</strong><small>국제사이버대학교 · 학우 커뮤니티</small></span></a>
@@ -27,7 +30,7 @@ ${admin ? `<section class="admin panel" aria-labelledby="admin-title"><div class
 <p>함께 배우고, 함께 잇는 26학번. 수업 팁과 학과 소식을 나누고 우리가 함께한 순간을 기록해요.</p>
 <div class="hero-actions"><a class="button primary" href="/apply">임원 신청하기</a><a class="button secondary" href="#discussion" data-board-link="discussion">게시판 둘러보기</a></div>
 </div>
-<figure class="poster"><a href="/poster.webp" target="_blank" rel="noopener" aria-label="2027 사회복지학과 26학번 커뮤니티 임원 모집 포스터 새 탭에서 크게 보기"><img src="/poster.webp" alt="2027 사회복지학과 26학번 커뮤니티 임원 모집. 혼자 하던 공부, 함께 웃으며 채워가요." width="900" height="1200" fetchpriority="high"><span>포스터 크게 보기</span></a></figure>
+${posterFlipMarkup}
 </section>
 <div class="connector" aria-hidden="true"><span>ICU SOCIAL WELFARE</span><i></i><span>CLASS OF 26</span></div>
 <div class="quick"><a href="#notice" data-board-link="notice"><span class="num">01</span><span><b>공지사항</b><small>중요한 일정과 학과 소식</small></span></a><a href="#discussion" data-board-link="discussion"><span class="num">02</span><span><b>정보 공유</b><small>공부 팁과 자유로운 이야기</small></span></a><a href="#photo" data-board-link="photo"><span class="num">03</span><span><b>활동사진</b><small>함께한 날의 한 장면</small></span></a></div>
@@ -41,7 +44,8 @@ ${admin ? `<section class="admin panel" aria-labelledby="admin-title"><div class
 <noscript><p>게시판을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
 </section>`}
 </main>
-<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>사회복지학과 26학번</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links">${contactLink}${schoolHomeLink}<a class="operator-link" href="/admin">운영자 메뉴</a></div></div></footer>
+${admin?'':siteChromeMarkup}
+<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>사회복지학과 26학번</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links">${admin?contactLink:''}${schoolHomeLink}<a class="operator-link" href="/admin">운영자 메뉴</a></div></div></footer>
 ${admin?'':`<dialog id="compose-dialog" aria-labelledby="compose-title"><form id="compose-form"><div class="dialog-head"><h2 id="compose-title">게시판에 글 제안</h2><button type="button" class="close" aria-label="닫기" data-close>닫기</button></div>
 <p id="compose-help">게시물은 검토를 거쳐 공개됩니다.</p><input type="hidden" name="type" value="discussion">
 <div class="trap" aria-hidden="true"><label>비워 둘 항목<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -62,8 +66,9 @@ export function renderApplicationPage(){
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#141414">
 <meta name="description" content="국제사이버대학교 사회복지학과 26학번 커뮤니티 운영진 지원.">
 <title>임원 신청하기 | ${communityTitle}</title>
-<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
-</head><body data-admin="no">
+<link rel="stylesheet" href="/style.css?v=20261210b"><script src="/app.js" defer></script>
+${siteChromeHead}
+</head><body data-site-chrome="yes" data-admin="no">
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="head"><div class="wrap head-inner">
 <a href="/" class="brand" aria-label="사회복지학과 26학번 홈"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><span><strong>사회복지학과 26학번</strong><small>국제사이버대학교 · 학우 커뮤니티</small></span></a>
@@ -73,7 +78,7 @@ export function renderApplicationPage(){
 <a class="back-home" href="/#recruit">모집 안내로 돌아가기</a><div class="eyebrow"><span class="status-dot"></span>2027 · 커뮤니티 임원 모집</div>
 <h1 id="apply-title">임원<br>신청하기<span>.</span></h1>
 <p>함께 배우고 서로 잇는 26학번 커뮤니티를 만들어 갈 학우를 기다립니다.</p>
-<p class="apply-note">학우 자율 임원 모집으로, 학교 및 총학생회의 공식 임원 선거가 아닙니다.</p>${contactLink}</section>
+<p class="apply-note">학우 자율 임원 모집으로, 학교 및 총학생회의 공식 임원 선거가 아닙니다.</p></section>
 <section class="apply-card" aria-labelledby="application-card-title">
 <form id="application-form" aria-describedby="application-privacy">
 <div class="apply-index"><span aria-hidden="true">26 / 2027</span><span>비공개 접수</span></div>
@@ -93,7 +98,8 @@ export function renderApplicationPage(){
 <section id="application-success" class="apply-success" aria-labelledby="application-success-title" hidden>
 <div class="confetti" aria-hidden="true"></div><span class="apply-ok" aria-hidden="true">✓</span><h2 id="application-success-title" tabindex="-1">신청해 주셔서 감사합니다!</h2>
 <p>운영진에게 비공개로 전달됐습니다.</p><a href="/" class="button primary">커뮤니티 홈으로</a></section></section></div></main>
-<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>사회복지학과 26학번</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links">${contactLink}${schoolHomeLink}<a class="operator-link" href="/admin">운영자 메뉴</a></div></div></footer>
+${siteChromeMarkup}
+<footer><div class="wrap foot-inner"><div class="brand-mini"><span class="brand-mark" aria-hidden="true">26<span>.</span></span><div><strong>사회복지학과 26학번</strong><p>학우 자율 운영 · 학교 및 총학생회 공식 채널이 아닙니다.</p></div></div><div class="footer-links">${schoolHomeLink}<a class="operator-link" href="/admin">운영자 메뉴</a></div></div></footer>
 </body></html>`;
 }
 
@@ -111,7 +117,7 @@ dialog{color:var(--paper);background:#202020;border:1px solid #68554c;border-top
 .application{min-height:72vh}.apply-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(25px,6vw,90px);padding:56px 0 70px;align-items:start}.apply-intro .back-home{display:inline-flex;align-items:center;min-height:44px;margin:0 0 27px;color:var(--soft)}.apply-intro h1{font-size:clamp(56px,8.5vw,114px);font-weight:900;letter-spacing:-.092em;line-height:.99;margin:20px 0 27px}.apply-intro p{max-width:32ch;color:#ded7ce;font-size:18px;word-break:keep-all}.apply-intro .apply-note{font-size:14px;color:var(--soft);margin-top:22px}.apply-card{position:relative;background:#1c1b1a;border:1px solid #5e5147;border-top:4px solid var(--orange);padding:clamp(20px,3.2vw,35px);overflow:hidden}.apply-index{display:flex;justify-content:space-between;gap:12px;color:#fa9965;font-weight:840;letter-spacing:.025em;font-size:13px}.apply-card h2{margin:12px 0 0;font-size:clamp(27px,4.8vw,37px);line-height:1.2;letter-spacing:-.067em}.apply-card form>.muted{margin-block:6px 16px;font-size:14px}.application-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.application-fields label{min-width:0}.application-privacy{padding:15px;background:#242321;border:1px solid #534a43;margin:16px 0;font-size:13px;color:#ded8d0}.application-privacy strong{font-size:14px;color:var(--paper)}.application-privacy dl{display:grid;grid-template-columns:65px 1fr;gap:4px 9px;margin:8px 0}.application-privacy dt{color:#ffc2a2}.application-privacy dd{margin:0}.application-privacy p{margin:9px 0 0}.apply-submit{width:100%;margin-top:5px}.apply-success{text-align:center;position:relative;padding:42px 6px 52px;min-height:328px}.apply-success h2,.apply-success p,.apply-success>a,.apply-ok{position:relative;z-index:1}.apply-success p{color:var(--soft);margin:12px 0 24px}.apply-ok{margin-inline:auto;display:grid;place-items:center;width:55px;height:55px;border-radius:50%;background:var(--orange);color:#141414;font-size:28px;font-weight:900}.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}.confetti span{position:absolute;top:33%;left:50%;width:var(--w);height:var(--h);background:var(--c);opacity:0;transform-origin:center;animation:burst var(--duration) cubic-bezier(.22,.7,.37,1) var(--delay) forwards}.confetti span:nth-child(3n){border-radius:50%}@keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0deg)}45%{opacity:1;transform:translate(var(--mx),var(--my)) rotate(var(--r))}93%{opacity:.84}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(calc(var(--r)*2))}}@media(max-width:740px){.apply-layout{grid-template-columns:1fr;padding-top:29px}.apply-intro h1 br{display:none}.apply-intro .back-home{margin-bottom:13px}.apply-intro h1{font-size:clamp(41px,10vw,74px);margin:13px 0 14px}.apply-intro p{font-size:16px;margin-block:10px}.apply-intro .apply-note{margin-top:10px}}@media(max-width:380px){.application-fields{grid-template-columns:1fr}}
 
 .school-mirror{margin:1.3rem 0;padding:1.1rem 1.25rem;border:1px solid var(--line);border-left:2px solid var(--orange)}.school-mirror h3{margin:0}.school-mirror p{color:var(--muted);margin:.35rem 0}.school-mirror ul{list-style:none;padding:0}.school-mirror li{padding:.55rem 0;border-top:1px solid var(--line)}.school-mirror time{display:block;font-size:.78rem;color:var(--muted);margin:.3rem 0}.school-mirror a{font-weight:700}
-.footer-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 18px}.footer-links .operator-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;white-space:nowrap}.school-home{display:flex;align-items:center;gap:9px;min-height:44px;font-size:13px;white-space:nowrap;text-decoration:none}.school-home:hover>span:last-child{text-decoration:underline;color:#ffb490}.school-logo{width:145px;height:37px;display:grid;place-items:center;padding:4px 5px;border-radius:3px;background:#f6f4f0}.school-logo img{display:block;width:135px;height:27px;object-fit:contain}.board-utility{display:flex;justify-content:flex-end;border-bottom:1px solid #363431}.school-notice{min-height:44px;display:inline-flex;align-items:center;color:#f1eae1;font-size:13px;font-weight:730;padding:4px 7px;white-space:nowrap}.school-notice:hover{color:#ffa473}.foot-inner .brand-mini{flex:1 1 auto}.foot-inner .brand-mini>div{min-width:0}.foot-inner .footer-links{flex-shrink:0}
+.footer-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 18px}.footer-links .operator-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;white-space:nowrap}.school-home{display:flex;align-items:center;gap:9px;min-height:44px;font-size:13px;white-space:nowrap;text-decoration:none}.school-home:hover>span:last-child{text-decoration:underline;color:#ffb490}.school-logo{width:186px;max-width:100%;flex:none;display:grid;place-items:center;padding:6px;border-radius:3px;background:#f6f4f0}.school-logo img{display:block;width:174px;max-width:100%;height:auto;aspect-ratio:1262/308;object-fit:contain}.board-utility{display:flex;justify-content:flex-end;border-bottom:1px solid #363431}.school-notice{min-height:44px;display:inline-flex;align-items:center;color:#f1eae1;font-size:13px;font-weight:730;padding:4px 7px;white-space:nowrap}.school-notice:hover{color:#ffa473}.foot-inner .brand-mini{flex:1 1 auto}.foot-inner .brand-mini>div{min-width:0}.foot-inner .footer-links{flex-shrink:0}
 @media(max-width:780px){.foot-inner{flex-wrap:wrap;justify-content:flex-start}.footer-links{justify-content:flex-start;gap:7px 17px}}
 .head nav .member-nav-link{color:#ffb18b}.head nav .member-nav-link:hover{text-decoration:underline}@media(max-width:460px){.head nav{gap:5px;flex-wrap:wrap}.head nav a{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.confetti{display:none!important}}

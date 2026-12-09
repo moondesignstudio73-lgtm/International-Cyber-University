@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__,2).'/app/bootstrap.php';
-require_once dirname(__DIR__,2).'/app/members.php';
-require_once dirname(__DIR__,2).'/app/social-oauth.php';
+require_once dirname(__DIR__).'/runtime-loader.php';
+require_once ICU26_APP_DIR.'/members.php';
+require_once ICU26_APP_DIR.'/social-oauth.php';
+require_once ICU26_APP_DIR.'/site-chrome.php';
 
 securityHeaders();
 header('Content-Type: text/html; charset=utf-8');
@@ -11,9 +12,9 @@ function oauthRedirect(string $path): void {
     header('Location: '.$path,true,303);
     exit;
 }
-function oauthView(string $top, string $details, string $extra='', int $status=200): void {
+function oauthView(string $top, string $details, string $extra='', int $status=200, bool $withSiteChrome=false): void {
     http_response_code($status);
-    echo '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.e($top).' | 26학번 커뮤니티</title><link rel="stylesheet" href="/style.css"></head><body><main class="wrap"><section class="section panel"><h1>'.e($top).'</h1><p>'.e($details).'</p>'.$extra.'<p><a href="/member/login">로그인 화면으로</a> · <a href="/">커뮤니티 홈</a></p></section></main></body></html>';
+    echo '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.e($top).' | 26학번 커뮤니티</title><link rel="stylesheet" href="/style.css?v=20261210b">'.($withSiteChrome?siteChromeHead():'').'</head><body'.($withSiteChrome?' data-site-chrome="yes"':'').'><main class="wrap"><section class="section panel"><h1>'.e($top).'</h1><p>'.e($details).'</p>'.$extra.'<p><a href="/member/login">로그인 화면으로</a> · <a href="/">커뮤니티 홈</a></p></section></main>'.($withSiteChrome?siteChromeMarkup():'').'</body></html>';
     exit;
 }
 function oauthProblem(string $message='간편로그인을 완료하지 못했습니다. 로그인 화면에서 다시 시도해 주세요.'): void {
@@ -45,7 +46,7 @@ function oauthRenderForm(): void {
         .'<p>닉네임을 입력하지 않으면 성함을 기본값으로 설정합니다.</p>'
         .'<label class="check"><input type="checkbox" name="consent" value="yes" required> 26학번 커뮤니티 회원 관리에 필요한 성함, 닉네임 및 인증 식별값의 처리에 동의합니다.</label>'
         .'<button type="submit" class="button">가입 신청</button></form>';
-    oauthView('간편가입 마무리','회원 가입 정보를 입력해 주세요. 간편가입으로 운영자 권한이 부여되지 않습니다.',$form);
+    oauthView('간편가입 마무리','회원 가입 정보를 입력해 주세요. 간편가입으로 운영자 권한이 부여되지 않습니다.',$form,200,true);
 }
 
 try {

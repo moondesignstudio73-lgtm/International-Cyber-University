@@ -1,0 +1,43 @@
+name: ICU26 first-install verification
+
+on:
+  pull_request:
+    paths:
+      - 'ivy/**'
+      - 'worker/**'
+      - 'assets/gjcu-logo.png'
+      - 'assets/site-cursor.svg'
+      - 'assets/poster-alternate.svg'
+      - 'scripts/build-ivy.mjs'
+      - 'scripts/ivyro-render.mjs'
+      - 'tests/site-effects.test.mjs'
+      - 'tests/poster-flip.test.mjs'
+      - 'scripts/prepare-icu26-install.php'
+      - 'scripts/verify-icu26-boundary.mjs'
+      - 'scripts/ivyro-release.py'
+      - 'tests/ivy-installer-validation.php'
+      - 'tests/ivy-officers-roster.php'
+      - 'tests/icu26-boundary.test.mjs'
+      - '.github/workflows/first-install-verify.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check optional installer without credentials or hosting access
+        run: |
+          php -l ivy/app/installer.php
+          php -l ivy/public/setup/index.php
+          php -l scripts/prepare-icu26-install.php
+          php tests/ivy-installer-validation.php
+          php tests/ivy-officers-roster.php
+          node --test tests/icu26-boundary.test.mjs tests/site-effects.test.mjs tests/poster-flip.test.mjs
+          python3 scripts/ivyro-release.py verify

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__,2).'/app/bootstrap.php';
-require dirname(__DIR__,2).'/app/school-notices.php';
+require dirname(__DIR__).'/runtime-loader.php';
+require ICU26_APP_DIR.'/school-notices.php';
 securityHeaders();
 header('Vary: Accept');
 
