@@ -123,9 +123,10 @@ function installerSession(array $context): void {
     installerNormalizeSessionCookie();
 }
 function installerNormalizeSessionCookie(): void {
-    // Some SAPIs retain both the initial and regenerated session cookies.
-    // Send only PHP's final live cookie, preserving its native attributes and
-    // every unrelated Set-Cookie header (including similar cookie names).
+    // Some SAPIs can send duplicate session cookies even when headers_list()
+    // exposes only one. Rebuild whenever an installer cookie exists, sending
+    // PHP's final live cookie with its native attributes and preserving every
+    // unrelated Set-Cookie header (including similar cookie names).
     $cookies=[];$installerIndexes=[];$lastValue=null;
     foreach(headers_list() as $header){
         if(stripos($header,'Set-Cookie:')!==0)continue;
@@ -137,7 +138,6 @@ function installerNormalizeSessionCookie(): void {
     if($installerIndexes===[])return;
     if(session_status()!==PHP_SESSION_ACTIVE||!hash_equals(session_id(),(string)$lastValue))
         throw new RuntimeException('Installation session cookie does not match the active session');
-    if(count($installerIndexes)<2)return;
     if(headers_sent())throw new RuntimeException('Installation session cookie headers already sent');
     $lastIndex=$installerIndexes[count($installerIndexes)-1];
     header_remove('Set-Cookie');

@@ -103,6 +103,9 @@ PHP;
     sessionAssert($renewed['data']['id']!==$first['data']['id']&&$renewed['data']['csrf']!==$first['data']['csrf'],'Stale session failed to rotate ID and CSRF');
     $final=$request('/setup/check',$renewedCookie);$checkCookies($final,false);
     sessionAssert($final['data']['id']===$renewed['data']['id']&&$final['data']['csrf']===$renewed['data']['csrf'],'Regenerated final cookie did not persist');
+    // CGI may hide wire duplicates behind one headers_list() entry. The
+    // one-entry rebuild must preserve the live cookie and unrelated headers;
+    // its actual CGI duplicate-removal effect also needs a hosting check.
     $single=$request('/setup/check');$checkCookies($single,true);
     sessionAssert($single['data']['before']===1&&$single['data']['after']===1,'Single native cookie response changed');
     echo "Installer HTTP session checks passed: duplicate2-to1, next-request CSRF, stale regeneration, unrelated/similar-name cookies, native attributes, zero/single-cookie stability. ";
